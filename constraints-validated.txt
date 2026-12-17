@@ -1,0 +1,47 @@
+# Snapshot observado el 2026-12-17 en macOS arm64, Python 3.13.2.
+# Usar con -r requirements-validation.txt -c constraints-validated.txt.
+# No es un lock multiplataforma ni una garantía de corrección funcional.
+absl-py==2.5.1
+alembic==1.20.1
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+fastapi==0.168.2
+fonttools==4.69.1
+fpdf2==2.9.0
+geographiclib==2.1
+geopy==2.5.0
+h11==0.16.0
+httptools==0.9.0
+idna==3.22
+immutabledict==4.3.1
+Mako==1.4.3
+MarkupSafe==3.0.4
+numpy==2.5.5
+opentelemetry-api==1.46.2
+ortools==9.15.6755
+pandas==3.1.2
+pillow==13.0.0
+protobuf==6.33.6
+psycopg2-binary==2.9.13
+pydantic==2.14.4
+pydantic_core==2.50.5
+pypdf==7.4.1
+python-dateutil==4.0.0
+python-dotenv==1.2.4
+python-multipart==0.0.36
+PyYAML==6.0.5
+requests==2.34.2
+SQLAlchemy==2.1.10
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.1
+uvicorn==0.58.0
+uvloop==0.24.0
+watchfiles==1.3.0
+websockets==17.4

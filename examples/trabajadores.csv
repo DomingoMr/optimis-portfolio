@@ -1,0 +1,3 @@
+nombre,turno_1_inicio,turno_1_fin,turno_2_inicio,turno_2_fin
+TRABAJADOR_DEMO_A,08:00,12:00,15:00,18:00
+TRABAJADOR_DEMO_B,08:00,14:00,,

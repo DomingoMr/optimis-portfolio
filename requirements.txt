@@ -1,0 +1,26 @@
+# Dependencias del proyecto Optimis Backend
+# Instalar con: pip install -r requirements.txt
+
+# --- Framework web ---
+fastapi>=0.136.0
+uvicorn[standard]>=0.46.0
+
+# --- Base de datos ---
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.0
+alembic>=1.18.0
+
+# --- Validación y configuración ---
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+python-multipart>=0.0.9
+
+# --- Optimizador de rutas ---
+ortools>=9.0.0
+
+# --- Generación de PDF ---
+fpdf2>=2.8.0
+
+# --- Geocodificación ---
+geopy>=2.4.0
+requests>=2.30.0

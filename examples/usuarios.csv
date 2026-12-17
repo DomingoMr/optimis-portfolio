@@ -1,0 +1,4 @@
+nombre,direccion,dia,duracion,hora,flexibilidad,trabajador_asignado,restriccion
+USUARIO_DEMO_01,DIRECCION_SINTETICA_01,lunes,30,09:00,0,TRABAJADOR_DEMO_A,hard
+USUARIO_DEMO_01,DIRECCION_SINTETICA_01,martes,30,10:00,0,TRABAJADOR_DEMO_A,hard
+USUARIO_DEMO_02,DIRECCION_SINTETICA_02,lunes,45,11:00,30,TRABAJADOR_DEMO_B,medium

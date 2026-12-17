@@ -1,0 +1,3 @@
+# Herramienta adicional del diagnóstico HTTP/PDF. unittest forma parte de Python.
+-r requirements.txt
+pypdf==7.4.1
