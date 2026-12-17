@@ -1,8 +1,8 @@
 # Preparación de una historia limpia
 
-Se prepara una copia de publicación independiente a partir del código actual,
-incluidos los cambios de arranque, corrección funcional y seguridad. El repositorio
-local original y GitHub no se modifican.
+Se preparó una copia de publicación independiente a partir del código disponible,
+incluidos los cambios de arranque, corrección funcional y seguridad. Durante esa
+preparación no se modificaron el proyecto local original ni GitHub.
 
 Este informe describe la preparación inicial. Las mejoras posteriores continúan
 sobre esa base; el [bloque 4](ENTORNO_Y_CI_BLOQUE_4.md) incorpora las fuentes PDF,
@@ -16,8 +16,8 @@ permisos privados. Contiene:
 - Un bundle con las ocho refs anteriores y su historia alcanzable.
 - Una copia completa de `.git`, incluidos configuración, índice, reflogs y objetos
   que no necesariamente forman parte del bundle.
-- Un snapshot de los archivos de trabajo actuales, incluidos los archivos nuevos
-  y las fuentes tipográficas locales ignoradas.
+- Un snapshot de los archivos de trabajo en el momento del respaldo, incluidos los
+  archivos nuevos y las fuentes tipográficas locales ignoradas.
 - Los diffs binarios de los cambios pendientes y del índice.
 - La cuarentena de datos y las evidencias locales de las validaciones anteriores.
 - Manifiestos con tamaños, permisos y hashes SHA256 para verificar la recuperación.
@@ -49,11 +49,12 @@ los manifiestos privados, no en la historia de publicación.
 
 ## Qué significa el resultado
 
-La copia de trabajo queda en `main`, con un commit raíz y un árbol limpio. Solo la
-documentación de esta preparación cambia respecto al snapshot respaldado; el código,
-las pruebas y los ejemplos conservan sus bytes. Las pruebas funcionales y de seguridad
-del bloque 3 siguen correspondiendo a ese código. Se comprueban de nuevo los tests
-del scanner y las propiedades de la historia nueva.
+Al terminar la preparación, la copia quedó en `main`, con un commit raíz y un árbol
+limpio. Solo la documentación de esa preparación cambió respecto al snapshot
+respaldado; el código, las pruebas y los ejemplos conservaron sus bytes. Las pruebas
+funcionales y de seguridad del bloque 3 correspondían a ese código. Se comprobaron
+de nuevo los tests del scanner y las propiedades de la historia nueva. Las mejoras
+posteriores añaden commits sobre esa base independiente.
 
 Los 58 hallazgos de la auditoría anterior describen el repositorio archivado,
 no los ancestros de la copia nueva. No se ha aplicado una excepción al scanner para
@@ -61,15 +62,20 @@ ocultarlos: esos commits y objetos no forman parte del nuevo repositorio.
 
 ## Publicación y recuperación
 
-No se configura un remoto en esta copia durante la preparación, para evitar que un
-fetch vuelva a introducir refs con la historia anterior. La dirección del remoto
-previo queda conservada en la configuración privada respaldada. No se realiza
-ningún push, borrado de ramas remotas o cambio de visibilidad.
+Durante la preparación no se configuró un remoto ni se realizó ningún push, para
+evitar importar refs con la historia anterior. La dirección del remoto previo quedó
+conservada en la configuración privada respaldada.
 
-El bloque 4 puede preparar y validar la automatización localmente. Antes de publicarla,
-hay que aplicar la estrategia elegida al destino de GitHub: una publicación nueva
-o la sustitución controlada de la historia anterior con respaldo. La historia local
-limpia no sanea por sí sola los objetos o las copias que ya existan en GitHub.
+Posteriormente se creó el repositorio privado independiente
+[DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio).
+Se publicaron `main` desde el commit raíz limpio y `ci/optimis-reproducible` con las
+mejoras de entorno, migraciones y automatización. La primera ejecución de CI puede
+consultarse en [GitHub Actions](https://github.com/DomingoMr/optimis-portfolio/actions/runs/50177288603).
+
+El repositorio original `DomingoMr/optimis` permanece privado y sin modificaciones;
+no se han borrado ni sustituido sus ramas o su historial. El respaldo ignorado y
+la cuarentena no forman parte del repositorio nuevo. La publicación independiente
+no sanea ni elimina objetos o copias que existan en el repositorio anterior.
 
 Para recuperar el estado anterior, usar el respaldo en otra carpeta privada y
 verificar sus hashes antes de restaurar. El bundle permite recuperar commits y refs;

@@ -56,9 +56,12 @@ No incorpora los commits, refs, reflogs u objetos antiguos. El repositorio anter
 sus cambios pendientes y la cuarentena se conservan en un respaldo privado local
 fuera de lo versionado. Véase [Historia limpia](docs/HISTORIA_LIMPIA.md).
 
-GitHub no se ha modificado. Antes de publicar o cambiar visibilidad hay que aplicar
-la estrategia de publicación también al remoto: la historia limpia local no elimina
-ramas, tags, cachés o copias anteriores que existan allí.
+La historia limpia se ha publicado en un repositorio privado nuevo:
+[DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio).
+No se ha sustituido el repositorio original `DomingoMr/optimis`, que permanece
+privado y sin modificaciones. El respaldo y la cuarentena están ignorados y no
+se han subido al repositorio nuevo. Esta publicación independiente no elimina
+ramas, tags, cachés o copias del repositorio anterior.
 
 ```bash
 python scripts/check_repository_security.py --scope worktree

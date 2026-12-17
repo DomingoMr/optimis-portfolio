@@ -2,7 +2,8 @@
 
 ## Resultado y alcance
 
-Se prepara la rama local `ci/optimis-reproducible` sobre la historia limpia. Incluye
+La rama `ci/optimis-reproducible` se ha publicado sobre la historia limpia en el
+repositorio privado `DomingoMr/optimis-portfolio`. Incluye
 configuración privada de desarrollo, dependencias fijadas, fuentes PDF distribuidas
 con licencia, migraciones Alembic y una CI de cinco jobs.
 
@@ -16,12 +17,12 @@ con licencia, migraciones Alembic y una CI de cinco jobs.
 | Auditoría de versiones | 45 paquetes contando pip 26.2; sin vulnerabilidades conocidas |
 | Workflow | actionlint 1.7.12 correcto; YAML, Bash y Python incrustado revisados |
 | Docker Compose local | Configuración validada con Compose 2.39.2; el daemon no es accesible para esta sesión |
-| Ejecución real en Ubuntu/Docker | Pendiente de la primera ejecución remota de CI |
+| Ejecución real en Ubuntu/Docker | Cinco jobs correctos en la primera CI; detalle y enlace al final |
 
 La copia de validación se ha construido solo con archivos publicables. No contiene
 `.env`, las fuentes antiguas ignoradas de `app/utils`, la cuarentena ni el respaldo.
-Usa otro entorno virtual y proveedores geográficos sintéticos. No se ha tocado el
-proyecto original, publicado una rama o cambiado GitHub.
+Usa otro entorno virtual y proveedores geográficos sintéticos. El proyecto local
+original y el repositorio anterior de GitHub permanecen sin modificaciones.
 
 ## 1. Configuración y dependencias
 
@@ -43,8 +44,8 @@ y wheel se consideran herramientas bootstrap separadas.
 
 El snapshot no es un lock de hashes ni una garantía universal entre plataformas.
 NumPy exige al menos Python 3.12 y el objetivo probado es 3.13. Se han contrastado
-las wheels Linux y sus dependencias, pero su disponibilidad no acredita ejecución
-correcta en Linux: eso corresponde a la CI preparada.
+las wheels Linux y sus dependencias; además, la primera CI ha confirmado instalación
+y ejecución en Ubuntu 24.04, tanto nativa como en la imagen de contenedor.
 
 ## 2. Recursos PDF
 
@@ -104,9 +105,11 @@ docker compose --project-name optimis-dev --profile tools run --build --rm migra
 docker compose --project-name optimis-dev up --detach --no-build --wait api
 ```
 
-No se han construido ni arrancado contenedores desde esta sesión: el socket del
-daemon deniega acceso. Las comprobaciones locales de Compose y entrypoint no se
-presentan como sustitutas de un build. El job de contenedores realizará esa prueba.
+El socket del daemon local no es accesible desde esta sesión. El build y el arranque
+se han comprobado en el runner Ubuntu de GitHub Actions: imagen con UID/GID 10001,
+PostgreSQL de Compose, migración, PDF con fuentes empaquetadas, salud pública,
+rechazo de acceso sin token y operaciones CRUD sintéticas. La limpieza de sus
+contenedores, red y volúmenes también terminó correctamente.
 
 El servidor OSRM real y su dataset no están incluidos. `OSRM_BASE_URL` permite
 configurar la raíz en ejecución nativa; Compose utiliza `COMPOSE_OSRM_BASE_URL`.
@@ -115,7 +118,7 @@ redirecciones. En Linux se debe comprobar la conectividad al servicio externo:
 host-gateway no convierte por sí solo un servicio ligado al loopback en accesible
 desde una red bridge. No se abre ningún servicio del host automáticamente.
 
-## 5. CI preparada
+## 5. CI
 
 | Job | Qué comprueba |
 | --- | --- |
@@ -150,9 +153,27 @@ Evidencias locales ignoradas:
 - `.local-validation/logs/linux-bookworm-py313-wheel-compatibility.json`
 - `.local-validation/logs/block4-final-integrity.json`
 
-La implementación queda preparada para revisión local. Ejecutar realmente GitHub
-Actions necesita publicar la rama sobre un destino con la historia saneada. El
-repositorio antiguo de GitHub conserva sus ramas y ancestros anteriores; un push de
-la rama nueva no los elimina. Antes de esa publicación hay que elegir una sustitución
-controlada del historial remoto con respaldo o un repositorio nuevo. No se ha
-ejecutado ninguna de esas operaciones en este bloque.
+### Primera ejecución remota
+
+La [ejecución 50177288603](https://github.com/DomingoMr/optimis-portfolio/actions/runs/50177288603)
+terminó con resultado `success` para el commit
+`2d6be80a9dc65e3302ed038635ee0e2ef3a1c962`:
+
+| Job | Resultado observado en GitHub |
+| --- | --- |
+| Unit | 171 pruebas correctas en 33,636 s; instalación y snapshot correctos |
+| Repository security | Sin hallazgos en árbol ni historia recuperada |
+| Dependency audit | Sin vulnerabilidades conocidas en los pines auditados |
+| Integration | PostgreSQL 18.7: 10 comprobaciones de migración en 0,55 s y 35 de HTTP/PDF en 62,87 s; limpieza correcta |
+| Container | Build, ejecución sin root, migración, generación PDF, salud, autenticación, CRUD y limpieza correctos |
+
+Los dos modos de planificación generaron PDF de cuatro páginas. La integración
+usó exclusivamente geocodificación y rutas sintéticas: no valida el servicio OSRM
+externo ni acredita rendimiento o ahorros sobre datos de clientes.
+
+Se eligió publicar en un repositorio privado nuevo. `main` conserva la base limpia
+y `ci/optimis-reproducible` contiene el bloque 4; la integración en `main` queda para
+el cierre del trabajo. El repositorio original `DomingoMr/optimis` sigue privado y
+con sus ramas e historial anteriores intactos. El respaldo y la cuarentena no se
+han subido al repositorio nuevo. Los logs de esta ejecución se conservan también
+en `.local-validation/logs/github-first-ci/`, ignorados por Git.

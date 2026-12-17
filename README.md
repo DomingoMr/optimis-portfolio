@@ -43,8 +43,8 @@ docker compose --project-name optimis-dev down
 ## Ejecución nativa y entorno de desarrollo
 
 Objetivo de ejecución: **CPython 3.13**. Entorno local comprobado: macOS arm64 y
-Python 3.13.2. La CI está configurada para Ubuntu 24.04/Python 3.13; su primera
-validación remota todavía debe ejecutarse tras publicar la rama.
+Python 3.13.2. La primera [ejecución de CI en Ubuntu 24.04/Python 3.13](https://github.com/DomingoMr/optimis-portfolio/actions/runs/50177288603)
+superó sus cinco jobs, incluidos PostgreSQL y Docker Compose.
 
 ```bash
 python3.13 -m venv .venv
@@ -186,15 +186,17 @@ el historial recuperado, auditoría de dependencias, integración PostgreSQL/Ale
 y build/arranque Docker Compose con migración, PDF y acceso protegido. Usa acciones
 fijadas a SHA, permisos de lectura y credenciales efímeras para los servicios.
 
-La validación local y lo que sigue pendiente de ejecutar en Linux/Docker se detallan
+La validación local y el alcance de las comprobaciones Linux/Docker se detallan
 en [Entorno reproducible y CI — bloque 4](docs/ENTORNO_Y_CI_BLOQUE_4.md).
 
 ## Seguridad y evolución
 
 [SECURITY.md](SECURITY.md) describe el modelo de operador, límites y despliegue.
-La historia de publicación parte de un [commit raíz independiente](docs/HISTORIA_LIMPIA.md);
-el repositorio anterior y su cuarentena se conservan únicamente en un respaldo
-local privado. GitHub mantiene su estado anterior hasta el paso de publicación.
+La historia de publicación parte de un [commit raíz independiente](docs/HISTORIA_LIMPIA.md)
+y se aloja en el repositorio privado [DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio).
+El repositorio original `DomingoMr/optimis` permanece privado y sin modificaciones.
+El respaldo del estado anterior y la cuarentena siguen siendo locales e ignorados;
+no se han incluido en la publicación nueva.
 
 Los informes de [arranque](docs/DIAGNOSTICO_BLOQUE_1.md),
 [corrección funcional](docs/CORRECCION_FUNCIONAL_BLOQUE_2.md) y
