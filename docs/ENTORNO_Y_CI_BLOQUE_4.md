@@ -108,7 +108,7 @@ docker compose --project-name optimis-dev up --detach --no-build --wait api
 El socket del daemon local no es accesible desde esta sesión. El build y el arranque
 se han comprobado en el runner Ubuntu de GitHub Actions: imagen con UID/GID 10001,
 PostgreSQL de Compose, migración, PDF con fuentes empaquetadas, salud pública,
-rechazo de acceso sin token y operaciones CRUD sintéticas. La limpieza de sus
+rechazo de acceso sin token y creación y consulta de datos sintéticos. La limpieza de sus
 contenedores, red y volúmenes también terminó correctamente.
 
 El servidor OSRM real y su dataset no están incluidos. `OSRM_BASE_URL` permite
@@ -126,7 +126,7 @@ desde una red bridge. No se abre ningún servicio del host automáticamente.
 | Repository security | Árbol y toda la historia recuperada, con fetch-depth 0 |
 | Dependency audit | Los pines exactos y pip bootstrap frente al catálogo de vulnerabilidades |
 | Integration | PostgreSQL 18.7, migraciones y HTTP/PDF con rutas sintéticas |
-| Container | Build, UID no root, Compose aislado, migración, PDF en imagen, salud, 401 y CRUD |
+| Container | Build, UID no root, Compose aislado, migración, PDF en imagen, salud, 401, creación y consulta |
 
 Se dispara con push, pull request o ejecución manual. Usa `contents: read`, acciones
 oficiales fijadas a SHA verificados y checkout sin credenciales persistidas. No usa
@@ -165,7 +165,7 @@ terminó con resultado `success` para el commit
 | Repository security | Sin hallazgos en árbol ni historia recuperada |
 | Dependency audit | Sin vulnerabilidades conocidas en los pines auditados |
 | Integration | PostgreSQL 18.7: 10 comprobaciones de migración en 0,55 s y 35 de HTTP/PDF en 62,87 s; limpieza correcta |
-| Container | Build, ejecución sin root, migración, generación PDF, salud, autenticación, CRUD y limpieza correctos |
+| Container | Build, ejecución sin root, migración, generación PDF, salud, autenticación, creación, consulta y limpieza correctos |
 
 Los dos modos de planificación generaron PDF de cuatro páginas. La integración
 usó exclusivamente geocodificación y rutas sintéticas: no valida el servicio OSRM

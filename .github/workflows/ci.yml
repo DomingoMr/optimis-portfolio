@@ -223,5 +223,5 @@ jobs:
               "nombre": "DEMO_USER", "direccion": "DIRECCION_DEMO", "restriccion": "hard",
               "trabajadores_fijos": ["DEMO_WORKER"],
               "visitas": [{"dia_semana": "lunes", "hora": "09:00", "duracion_minutos": 30}]})[0] == 201
-          print("Container migration, vendored PDF fonts, public health, protected access and synthetic CRUD passed")
+          print("Container migration, vendored PDF fonts, public health, protected access and synthetic create/read passed")
           PY
