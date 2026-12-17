@@ -8,6 +8,13 @@ un simulador de coordinador determinista para comparar comportamientos con entra
 controladas. El modo predeterminado es `coordinador`; para usar OR-Tools hay que
 seleccionar `modo_planificacion: "optimizador"`.
 
+## Documentación técnica y guía de estudio
+
+El [índice de documentación](docs/README.md) ofrece dos recorridos: entender el
+proyecto como evaluador externo o estudiarlo para una entrevista. Incluye
+arquitectura, API y datos, funcionamiento de los motores, operación, decisiones
+técnicas y una [guía de estudio con ejercicios y preguntas](docs/GUIA_DE_ESTUDIO.md).
+
 ## Demostración para una entrevista
 
 Con Python 3.13, las dependencias de validación instaladas y Docker Compose disponible:

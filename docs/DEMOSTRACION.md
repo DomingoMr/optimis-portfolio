@@ -1,5 +1,7 @@
 # Demostración de Optimis
 
+[Documentación completa](README.md) · [Guía de estudio](GUIA_DE_ESTUDIO.md)
+
 Esta demo ejecuta el backend con datos inventados y conserva un informe de lo que
 ha ocurrido. Sirve para enseñar el proyecto en una entrevista y para repasar sus
 decisiones técnicas. La presentación propuesta dura entre cinco y ocho minutos;
