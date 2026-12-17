@@ -8,6 +8,7 @@ PGUSER can create databases. Set PGHOST, PGPORT, PGUSER and PGPASSWORD explicitl
 """
 
 import argparse
+import copy
 import io
 import json
 import os
@@ -95,7 +96,7 @@ def serve_fixture():
         server.server_close()
 
 
-def diagnose(log_dir):
+def diagnose(log_dir, *, demo_evidence=False):
     import psycopg2
     from psycopg2 import sql
     from pypdf import PdfReader
@@ -126,6 +127,16 @@ def diagnose(log_dir):
     created = False
     summary = {"status": "failed", "checks": [], "issues": [], "cleanup": False,
                "network": "loopback only; synthetic geocoder and OSRM HTTP stub"}
+    evidence = {
+        "schemaVersion": 1,
+        "synthetic": True,
+        "routingFixture": {"offDiagonalSeconds": 120, "coordinates": "synthetic"},
+        "dataset": {"project": {}, "workers": [], "users": []},
+        "plans": {},
+        "cases": {},
+        "exchanges": [],
+    } if demo_evidence else None
+    evidence_pdfs = {}
     opener = build_opener(ProxyHandler({}))
     started = time.monotonic()
 
@@ -147,6 +158,16 @@ def diagnose(log_dir):
             response = error
         with response:
             content = response.read()
+            if evidence is not None:
+                # Registrar únicamente el contrato HTTP sintético. Nunca incluir
+                # cabeceras, credenciales ni el entorno del proceso.
+                evidence["exchanges"].append({
+                    "method": method,
+                    "path": path,
+                    "status": response.status,
+                    "requestJson": copy.deepcopy(body),
+                    "responseType": response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower(),
+                })
             detail = content.decode(errors="replace")[:1200].replace(password, "[redacted]") if response.status >= 400 else ""
             require(response.status == expected, f"{method} {path}: expected {expected}, got {response.status}; {detail}")
             parsed_content = (None if not content else json.loads(content)
@@ -154,21 +175,30 @@ def diagnose(log_dir):
                               else content)
             return parsed_content, response.headers
 
-    def project(name):
+    def project(name, *, capture_evidence=False):
         result, _ = request("/proyectos/", "POST", {"nombre": name, "sede_central": "SEDE_DEMO"}, 201)
+        if capture_evidence and evidence is not None:
+            evidence["dataset"]["project"] = {
+                key: result[key] for key in ("nombre", "sede_central")
+            }
         return result["id"]
 
-    def worker(project_id, name="W1"):
+    def worker(project_id, name="W1", *, capture_evidence=False):
         result, _ = request(f"/proyectos/{project_id}/trabajadores/", "POST", {
             "nombre": name, "turno_1_inicio": "08:00", "turno_1_fin": "14:00",
         }, 201)
+        if capture_evidence and evidence is not None:
+            evidence["dataset"]["workers"].append(copy.deepcopy(result))
         return result["id"]
 
-    def beneficiary(project_id, name, address, hour="09:00"):
-        return request(f"/proyectos/{project_id}/usuarios/", "POST", {
+    def beneficiary(project_id, name, address, hour="09:00", *, capture_evidence=False):
+        result = request(f"/proyectos/{project_id}/usuarios/", "POST", {
             "nombre": name, "direccion": address, "restriccion": "hard", "trabajadores_fijos": ["W1"],
             "visitas": [{"dia_semana": "lunes", "hora": hour, "duracion_minutos": 30, "flexibilidad_minutos": 0}],
         }, 201)[0]
+        if capture_evidence and evidence is not None:
+            evidence["dataset"]["users"].append(copy.deepcopy(result))
+        return result
 
     try:
         with connection.cursor() as cursor:
@@ -232,10 +262,10 @@ def diagnose(log_dir):
         request("/proyectos/missing", expected=404)
         check("Missing project returns 404")
 
-        identifier = project("PROYECTO_DEMO_ñ_🚀")
-        worker_id = worker(identifier)
-        first = beneficiary(identifier, "DEMO_A", "DIRECCION_A")
-        beneficiary(identifier, "DEMO_B", "DIRECCION_B", "10:00")
+        identifier = project("PROYECTO_DEMO_ñ_🚀", capture_evidence=demo_evidence)
+        worker_id = worker(identifier, capture_evidence=demo_evidence)
+        first = beneficiary(identifier, "DEMO_A", "DIRECCION_A", capture_evidence=demo_evidence)
+        beneficiary(identifier, "DEMO_B", "DIRECCION_B", "10:00", capture_evidence=demo_evidence)
         users, _ = request(f"/proyectos/{identifier}/usuarios/")
         check("Project, worker and visits persist", len(users) == 2 and len(users[0]["visitas"]) == 1)
         request(f"/proyectos/{identifier}/optimizar", "POST", {"modo_planificacion": "invalid"}, 422)
@@ -263,6 +293,8 @@ def diagnose(log_dir):
             check(f"{mode}: two assigned visits and 60 service minutes persisted",
                   plan["resumen"]["resumen_dias"]["lunes"]["asignadas"] == 2
                   and sum(item["minutos_visitas"] for item in plan["resumen"]["stats_trabajadores"].values()) == 60)
+            if evidence is not None:
+                evidence["plans"][mode] = copy.deepcopy(plan)
         history, _ = request(f"/proyectos/{identifier}/planificaciones")
         check("Both planning runs persisted in PostgreSQL", len(history) == 2 and {p["parametros"]["modo_planificacion"] for p in history} == {"coordinador", "optimizador"})
 
@@ -276,6 +308,11 @@ def diagnose(log_dir):
         check("Partial plan persists its missing-coordinate visit and returns PDF",
               partial_pdf.startswith(b"%PDF") and monday["asignadas"] == 1
               and len(monday["sin_coord"]) == 1 and monday["sin_coord"][0]["nombre_usuario"] == "DEMO_UNKNOWN")
+        if evidence is not None:
+            evidence["cases"]["missing_coordinates"] = {
+                "plan": copy.deepcopy(partial_history[0]), "pdf": "parcial.pdf",
+            }
+            evidence_pdfs["parcial.pdf"] = partial_pdf
 
         unknown = project("SIN_COORDENADAS_DEMO")
         worker(unknown)
@@ -301,6 +338,11 @@ def diagnose(log_dir):
         check("Unassignable fixed visits persist without relaxing Friday restrictions",
               omitted_pdf.startswith(b"%PDF") and pending_summary["stats_usuarios"] == {}
               and len(pending_summary["resumen_dias"]["viernes"]["omitidas"]) == 1)
+        if evidence is not None:
+            evidence["cases"]["unassignable_fixed_worker"] = {
+                "plan": copy.deepcopy(omitted_history[0]), "pdf": "no_asignable.pdf",
+            }
+            evidence_pdfs["no_asignable.pdf"] = omitted_pdf
 
         request(f"/proyectos/{identifier}/trabajadores/", "POST", {
             "nombre": "INVALID_WORKER", "turno_1_inicio": "99:00", "turno_1_fin": "12:00",
@@ -372,6 +414,15 @@ def diagnose(log_dir):
             summary["cleanupErrors"] = cleanup_errors
             summary["status"] = "failed"
         summary["durationSeconds"] = round(time.monotonic() - started, 2)
+        # Los snapshots anteriores al CRUD se mantienen en memoria. Publicar el
+        # manifiesto solo al completar las 35 comprobaciones y la limpieza real.
+        if (evidence is not None and summary["status"] == "passed"
+                and len(summary["checks"]) == 35 and summary["cleanup"]):
+            for filename, pdf in evidence_pdfs.items():
+                (log_dir / filename).write_bytes(pdf)
+            (log_dir / "demo-evidence.json").write_text(
+                json.dumps(evidence, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
         (log_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2), flush=True)
     return 0 if summary["status"] == "passed" else 2 if summary["status"] == "completed_with_findings" else 1
@@ -380,6 +431,8 @@ def diagnose(log_dir):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serve", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--demo-evidence", action="store_true",
+                        help="Conservar snapshots sintéticos y PDFs adicionales tras validar y limpiar los recursos")
     parser.add_argument("--log-dir", default=".local-validation/functional-validation")
     args = parser.parse_args()
     if args.serve:
@@ -389,4 +442,4 @@ if __name__ == "__main__":
             raise RuntimeError(f"Diagnostic interrupted by signal {signum}")
         signal.signal(signal.SIGTERM, interrupted)
         signal.signal(signal.SIGINT, interrupted)
-        sys.exit(diagnose(args.log_dir))
+        sys.exit(diagnose(args.log_dir, demo_evidence=args.demo_evidence))

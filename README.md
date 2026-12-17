@@ -8,6 +8,25 @@ un simulador de coordinador determinista para comparar comportamientos con entra
 controladas. El modo predeterminado es `coordinador`; para usar OR-Tools hay que
 seleccionar `modo_planificacion: "optimizador"`.
 
+## Demostración para una entrevista
+
+Con Python 3.13, las dependencias de validación instaladas y Docker Compose disponible:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python scripts/run_demo.py
+```
+
+El comando inicia un PostgreSQL de prueba aislado, ejecuta la API y ambos motores
+con datos sintéticos, y guarda un **informe HTML offline, cuatro PDF y los planes
+leídos de la base de datos**. Después apaga la API y elimina los recursos que creó.
+No lee `.env` ni utiliza geocodificadores externos. El HTML presenta los resultados
+de esa ejecución; no es una interfaz de operación de la API.
+
+La terminal indica dónde abrir `index.html`. La [guía de demostración](docs/DEMOSTRACION.md)
+incluye instalación desde cero, alternativa con PostgreSQL local, un guion de cinco
+a ocho minutos y preguntas técnicas para preparar la entrevista. El caso mínimo
+comprueba el recorrido; no demuestra ahorros comerciales ni optimalidad global.
+
 ## Arranque rápido con Docker Compose
 
 Desde la raíz, con Docker y Compose v2 disponibles:

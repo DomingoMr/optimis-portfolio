@@ -171,9 +171,10 @@ Los dos modos de planificación generaron PDF de cuatro páginas. La integració
 usó exclusivamente geocodificación y rutas sintéticas: no valida el servicio OSRM
 externo ni acredita rendimiento o ahorros sobre datos de clientes.
 
-Se eligió publicar en un repositorio privado nuevo. `main` conserva la base limpia
-y `ci/optimis-reproducible` contiene el bloque 4; la integración en `main` queda para
-el cierre del trabajo. El repositorio original `DomingoMr/optimis` sigue privado y
+Se eligió publicar en un repositorio privado nuevo. Al cerrar el bloque 4, `main`
+conservaba la base limpia y `ci/optimis-reproducible` contenía las mejoras; su
+integración en `main` corresponde al cierre de la [demostración](DEMOSTRACION.md).
+El repositorio original `DomingoMr/optimis` sigue privado y
 con sus ramas e historial anteriores intactos. El respaldo y la cuarentena no se
 han subido al repositorio nuevo. Los logs de esta ejecución se conservan también
 en `.local-validation/logs/github-first-ci/`, ignorados por Git.

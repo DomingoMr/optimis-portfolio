@@ -128,8 +128,8 @@ jobs:
           python scripts/verify_dependency_snapshot.py
       - name: Validate migration upgrade, schema drift and downgrade
         run: python scripts/validate_migrations.py
-      - name: Validate real HTTP, PostgreSQL and PDF with synthetic routing
-        run: python scripts/validate_local.py --log-dir .local-validation/ci-http
+      - name: Rehearse the offline demo with an owned Compose database and synthetic routing
+        run: python scripts/run_demo.py --output-dir .local-validation/ci-demo
 
   container:
     name: Isolated Compose database, migration and HTTP smoke test
