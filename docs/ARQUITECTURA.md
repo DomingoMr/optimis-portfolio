@@ -162,7 +162,7 @@ sequenceDiagram
     B-->>H: Datos operativos
     H->>G: Geocodificar y consultar matrices
     G-->>H: Coordenadas y tiempos
-    H->>H: Resolver semana y días; agrupar resultados
+    H->>H: Resolver semana y días y agrupar resultados
     H->>H: Generar PDF temporal, leer bytes y retirarlo
     H->>B: Insertar planificación, commit y refresh
     B-->>H: Resultado persistido
