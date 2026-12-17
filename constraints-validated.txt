@@ -1,6 +1,8 @@
 # Snapshot observado el 2026-12-17 en macOS arm64, Python 3.13.2.
 # Usar con -r requirements-validation.txt -c constraints-validated.txt.
-# No es un lock multiplataforma ni una garantía de corrección funcional.
+# 44 wheels/cierre transitivo comprobados para CPython3.13 Linux x86_64/glibc2.36.
+# Eso no equivale a ejecutar Linux; ver docs del bloque4.
+# No es un lock por hashes ni una garantía de corrección funcional.
 absl-py==2.5.1
 alembic==1.20.1
 annotated-doc==0.0.7

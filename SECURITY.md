@@ -50,7 +50,8 @@ Los CSV, PDF y el estado de asignaciones históricos se retiraron del árbol de
 trabajo y se guardaron con hashes en una cuarentena local ignorada. `examples/`
 contiene dos CSV fabricados; sus domicilios no son direcciones geocodificables.
 
-La copia de publicación usa una **historia independiente con un único commit raíz**.
+La copia de publicación parte de una **historia independiente con un único commit raíz**;
+las mejoras posteriores añaden commits sobre esa base limpia.
 No incorpora los commits, refs, reflogs u objetos antiguos. El repositorio anterior,
 sus cambios pendientes y la cuarentena se conservan en un respaldo privado local
 fuera de lo versionado. Véase [Historia limpia](docs/HISTORIA_LIMPIA.md).
@@ -92,7 +93,8 @@ No se ha realizado un pentest externo ni una prueba de capacidad de producción.
 El pool es local a cada proceso: más procesos multiplican sus plazas; no existe
 un límite global distribuido. Los trabajos no tienen cancelación forzada ni un
 presupuesto de ejecución completo impuesto por otro proceso. La creación automática
-de tablas solo es una opción explícita de desarrollo; faltan migraciones reales.
+de tablas solo es una opción explícita de desarrollo. El arranque normal aplica las
+[migraciones Alembic versionadas](docs/ENTORNO_Y_CI_BLOQUE_4.md) antes de iniciar la API.
 
 Comunicar incidencias por un canal privado acordado con el mantenedor, usando
 reproducciones sintéticas. No adjuntar credenciales, domicilios, bases de datos o

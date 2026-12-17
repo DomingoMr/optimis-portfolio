@@ -112,8 +112,8 @@ def diagnose(log_dir):
         with socket.socket() as probe:
             probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             probe.bind(("127.0.0.1", service_port))
-    for font in ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf"):
-        require((ROOT / "app/utils" / font).is_file(), "The original PDF font is missing: " + font)
+    for font in ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "LICENSE_DEJAVU"):
+        require((ROOT / "app/assets/fonts" / font).is_file(), "The packaged PDF resource is missing: " + font)
 
     database = "optimis_diagnostico_" + uuid4().hex[:12]
     user, password = os.environ["PGUSER"], os.environ["PGPASSWORD"]
@@ -180,10 +180,20 @@ def diagnose(log_dir):
                if key in {"PATH", "HOME", "TMPDIR", "LANG", "LC_ALL"}}
         env.update({"PYTHONDONTWRITEBYTECODE": "1", "PYTHON_DOTENV_DISABLED": "1",
                     "OPTIMIS_API_TOKEN": operator_token, "OPTIMIS_DOCS_ENABLED": "true",
-                    "OPTIMIS_AUTO_CREATE_SCHEMA": "true", "OPTIMIS_MAX_BODY_BYTES": "4096",
+                    "OPTIMIS_AUTO_CREATE_SCHEMA": "false", "OPTIMIS_MAX_BODY_BYTES": "4096",
                     "OPTIMIS_CORS_ORIGINS": "https://frontend.test",
                     "OPTIMIS_DIAGNOSTIC": "1", "NO_PROXY": "localhost,127.0.0.1", "no_proxy": "localhost,127.0.0.1",
                     "DATABASE_URL": f"postgresql+psycopg2://{quote(user, safe='')}:{quote(password, safe='')}@127.0.0.1:{port}/{database}"})
+        # Bootstrap the freshly created database with the real, versioned schema.
+        # The API starts with auto-create disabled, matching normal deployment.
+        with (log_dir / "migrations.log").open("w") as migration_log:
+            migration = subprocess.run(
+                [sys.executable, "-m", "alembic", "-c", str(ROOT / "app/alembic.ini"), "upgrade", "head"],
+                cwd=ROOT, env=env, stdout=migration_log, stderr=subprocess.STDOUT, timeout=45,
+            )
+        require(migration.returncode == 0, "Alembic upgrade failed; inspect migrations.log")
+        check("Fresh PostgreSQL schema created by Alembic with API auto-create disabled")
+        summary["schemaBootstrap"] = "alembic upgrade head; OPTIMIS_AUTO_CREATE_SCHEMA=false"
         handle = (log_dir / "api.log").open("w")
         process = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--serve"],
             cwd=ROOT, env=env, stdout=handle, stderr=subprocess.STDOUT, start_new_session=True)

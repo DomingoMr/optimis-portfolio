@@ -1,6 +1,7 @@
 """El adaptador no entrega matrices inválidas al callback nativo de OR-Tools."""
 
 import sys
+import os
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -20,6 +21,7 @@ COORDINATES = [(-3.7, 40.4), (-3.701, 40.401)]
 class OSRMContractTests(unittest.TestCase):
     def calculate(self, payload):
         response = Mock()
+        response.status_code = 200
         response.json.return_value = payload
         with patch("core.osrm_api.requests.get", return_value=response):
             return MotorOSRM().calcular_matriz_tiempos(COORDINATES)
@@ -31,11 +33,12 @@ class OSRMContractTests(unittest.TestCase):
     def test_perfiles_y_url_se_conservan(self):
         for mode, profile in [("walking", "foot"), ("driving", "driving")]:
             response = Mock()
+            response.status_code = 200
             response.json.return_value = {"code": "Ok", "durations": [[0]]}
             with self.subTest(mode=mode), patch("core.osrm_api.requests.get", return_value=response) as get:
                 self.assertEqual(MotorOSRM(mode, timeout=7).calcular_matriz_tiempos([(0, 0)]), [[0]])
                 get.assert_called_once_with(
-                    f"http://localhost:5001/table/v1/{profile}/0,0?annotations=duration", timeout=7)
+                    f"http://127.0.0.1:5001/table/v1/{profile}/0,0?annotations=duration", timeout=7, allow_redirects=False)
 
     def test_coordenadas_invalidas_se_rechazan_antes_de_enviar_la_peticion(self):
         invalid = [
@@ -51,6 +54,7 @@ class OSRMContractTests(unittest.TestCase):
 
     def test_limites_geograficos_son_validos(self):
         response = Mock()
+        response.status_code = 200
         response.json.return_value = {"code": "Ok", "durations": [[0, 10], [10, 0]]}
         with patch("core.osrm_api.requests.get", return_value=response):
             self.assertEqual(MotorOSRM().calcular_matriz_tiempos([(-180, -90), (180, 90)]),
@@ -63,6 +67,7 @@ class OSRMContractTests(unittest.TestCase):
 
     def test_json_invalido_y_respuestas_no_objeto(self):
         response = Mock()
+        response.status_code = 200
         response.json.side_effect = ValueError("invalid json")
         with patch("core.osrm_api.requests.get", return_value=response), self.assertRaisesRegex(RuntimeError, "JSON inválido"):
             MotorOSRM().calcular_matriz_tiempos(COORDINATES)
@@ -87,9 +92,26 @@ class OSRMContractTests(unittest.TestCase):
         with patch("core.osrm_api.requests.get", side_effect=requests.Timeout("timeout")), self.assertRaisesRegex(RuntimeError, "servicio de rutas"):
             MotorOSRM().calcular_matriz_tiempos(COORDINATES)
         response = Mock()
+        response.status_code = 200
         response.raise_for_status.side_effect = requests.HTTPError("503")
         with patch("core.osrm_api.requests.get", return_value=response), self.assertRaisesRegex(RuntimeError, "servicio de rutas"):
             MotorOSRM().calcular_matriz_tiempos(COORDINATES)
+
+    def test_servidor_configurable_para_servicios_en_contenedores(self):
+        with patch.dict(os.environ, {"OSRM_BASE_URL": "http://osrm:5000/"}):
+            self.assertEqual(MotorOSRM("driving").base_url, "http://osrm:5000/table/v1/driving/")
+        for invalid in ("", "file:///etc/passwd", "http://user:password@osrm:5000", "http://osrm/path",
+                        "http://osrm:99999", "http://osrm?key=private", "https://osrm#fragment",
+                        "http://osrm bad:5000", "\r\nhttp://osrm:5000"):
+            with self.subTest(value=invalid), self.assertRaises(ValueError):
+                MotorOSRM(base_url=invalid)
+
+    def test_no_se_siguen_redirecciones_del_servidor_de_rutas(self):
+        response = Mock(status_code=302)
+        with patch("core.osrm_api.requests.get", return_value=response) as get:
+            with self.assertRaisesRegex(RuntimeError, "redirección"):
+                MotorOSRM(base_url="http://osrm:5000").calcular_matriz_tiempos([(0, 0)])
+        self.assertFalse(get.call_args.kwargs["allow_redirects"])
 
     def test_entero_json_enorme_se_rechaza_sin_conversion_float(self):
         with self.assertRaisesRegex(RuntimeError, "int64"):

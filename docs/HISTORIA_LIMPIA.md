@@ -4,6 +4,10 @@ Se prepara una copia de publicación independiente a partir del código actual,
 incluidos los cambios de arranque, corrección funcional y seguridad. El repositorio
 local original y GitHub no se modifican.
 
+Este informe describe la preparación inicial. Las mejoras posteriores continúan
+sobre esa base; el [bloque 4](ENTORNO_Y_CI_BLOQUE_4.md) incorpora las fuentes PDF,
+migraciones y automatización que estaban pendientes en ese momento.
+
 ## Qué se conserva en privado
 
 El respaldo está dentro de `.local-validation/`, ignorado por Git y protegido con

@@ -1,5 +1,7 @@
 import math
+import os
 from numbers import Integral, Real
+from urllib.parse import urlsplit
 
 import requests
 
@@ -14,7 +16,7 @@ class MotorOSRM:
         "driving": "driving",
     }
 
-    def __init__(self, modo_ruta: str = "walking", timeout: int = 20):
+    def __init__(self, modo_ruta: str = "walking", timeout: int = 20, base_url: str | None = None):
         modo_normalizado = (modo_ruta or "walking").strip().lower()
         if modo_normalizado not in self.MODOS_VALIDOS:
             raise ValueError(
@@ -23,7 +25,19 @@ class MotorOSRM:
 
         self.modo_ruta = modo_normalizado
         self.perfil_osrm = self.MODOS_VALIDOS[modo_normalizado]
-        self.base_url = f"http://localhost:5001/table/v1/{self.perfil_osrm}/"
+        root_url = base_url if base_url is not None else os.environ.get("OSRM_BASE_URL", "http://127.0.0.1:5001")
+        try:
+            parsed = urlsplit(root_url)
+            valid = (parsed.scheme in {"http", "https"} and bool(parsed.hostname) and root_url.isascii()
+                     and not any(character.isspace() or ord(character) < 32 or ord(character) == 127 for character in root_url)
+                     and parsed.path in {"", "/"} and not parsed.username and not parsed.password
+                     and not parsed.query and not parsed.fragment and "*" not in root_url
+                     and (parsed.port is None or 1 <= parsed.port <= 65535))
+        except (ValueError, TypeError):
+            valid = False
+        if not valid:
+            raise ValueError("OSRM_BASE_URL requiere una raíz HTTP(S) válida, sin rutas ni credenciales.")
+        self.base_url = f"{root_url.rstrip('/')}/table/v1/{self.perfil_osrm}/"
         self.timeout = timeout
 
     def calcular_matriz_tiempos(self, lista_coordenadas):
@@ -49,10 +63,13 @@ class MotorOSRM:
         etiqueta = "a pie" if self.modo_ruta == "walking" else "en coche"
         print(f"Llamando al motor OSRM para calcular la matriz de tiempos {etiqueta}...")
         try:
-            respuesta = requests.get(url, timeout=self.timeout)
+            respuesta = requests.get(url, timeout=self.timeout, allow_redirects=False)
             respuesta.raise_for_status()
         except requests.RequestException as exc:
             raise RuntimeError("No se pudo consultar el servicio de rutas.") from None
+
+        if 300 <= respuesta.status_code < 400:
+            raise RuntimeError("El servicio de rutas devolvió una redirección no admitida.")
 
         try:
             datos = respuesta.json()

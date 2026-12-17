@@ -1,5 +1,7 @@
 # Dependencias del proyecto Optimis Backend
 # Instalar con: pip install -r requirements.txt
+# Fijar también las dependencias transitivas del entorno validado.
+-c constraints-validated.txt
 
 # --- Framework web ---
 fastapi>=0.136.0

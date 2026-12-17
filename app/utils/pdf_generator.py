@@ -1,10 +1,10 @@
-import os
+from pathlib import Path
 from fpdf import FPDF
 from fpdf.enums import MethodReturnValue
 
-_DIR = os.path.dirname(__file__)
-FUENTE_NORMAL  = os.path.join(_DIR, "DejaVuSans.ttf")
-FUENTE_NEGRITA = os.path.join(_DIR, "DejaVuSans-Bold.ttf")
+_DIR_FUENTES = Path(__file__).resolve().parents[1] / "assets" / "fonts"
+FUENTE_NORMAL = str(_DIR_FUENTES / "DejaVuSans.ttf")
+FUENTE_NEGRITA = str(_DIR_FUENTES / "DejaVuSans-Bold.ttf")
 
 DIAS_LABEL = {
     "lunes": "Lun", "martes": "Mar", "miercoles": "Mie",

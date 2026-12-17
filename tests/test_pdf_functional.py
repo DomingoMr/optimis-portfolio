@@ -1,7 +1,10 @@
 """Regresiones de agenda PDF: texto completo, Unicode y límites físicos de página."""
 
+import hashlib
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -115,6 +118,58 @@ class PdfMetricasTests(unittest.TestCase):
                         self.assertNotIn(otra_leyenda, texto)
                 self.assertNotIn("46.7% (478h 45m)", texto)
                 self.assertNotIn("478h 45m", texto)
+
+
+class PdfAssetsTests(unittest.TestCase):
+    def test_fuentes_y_licencia_coinciden_con_el_manifiesto(self):
+        fuentes = Path(APP_DIR) / "assets" / "fonts"
+        manifiesto = dict(
+            (nombre, digest)
+            for digest, nombre in (
+                linea.split() for linea in (fuentes / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+            )
+        )
+        self.assertEqual(set(manifiesto), {"DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "LICENSE_DEJAVU"})
+        for nombre, digest in manifiesto.items():
+            with self.subTest(archivo=nombre):
+                self.assertEqual(hashlib.sha256((fuentes / nombre).read_bytes()).hexdigest(), digest)
+        licencia = (fuentes / "LICENSE_DEJAVU").read_text(encoding="utf-8")
+        for aviso in ("Bitstream Vera Fonts Copyright", "Arev Fonts Copyright", "DejaVu changes are in public domain"):
+            self.assertIn(aviso, licencia)
+
+    def test_pdf_offline_solo_con_recursos_del_repositorio_y_desde_otro_directorio(self):
+        # Copia mínima sin app/utils/*.ttf, fuentes del sistema ni datos locales.
+        # El subproceso evita reutilizar módulos o rutas ya importados en la suite.
+        with TemporaryDirectory(prefix="optimis-pdf-clean-") as directorio:
+            raiz = Path(directorio)
+            app_copia = raiz / "app"
+            utilidades = app_copia / "utils"
+            utilidades.mkdir(parents=True)
+            (utilidades / "__init__.py").write_text("", encoding="utf-8")
+            shutil.copyfile(Path(pdf_generator.__file__), utilidades / "pdf_generator.py")
+            shutil.copytree(Path(APP_DIR) / "assets" / "fonts", app_copia / "assets" / "fonts")
+            cwd = raiz / "otro_directorio"
+            cwd.mkdir()
+            entorno = {nombre: os.environ[nombre] for nombre in ("PATH", "SYSTEMROOT", "WINDIR", "LANG") if nombre in os.environ}
+            entorno.update({
+                "PYTHONPATH": str(app_copia), "PYTHONDONTWRITEBYTECODE": "1", "PYTHON_DOTENV_DISABLED": "1",
+            })
+            codigo = """
+from unittest.mock import patch
+from pypdf import PdfReader
+from utils.pdf_generator import crear_pdf_horarios
+with patch('socket.socket', side_effect=AssertionError('El PDF no debe acceder a la red')):
+    crear_pdf_horarios({'Íñigo Álvarez': {'lunes': 'Atención domiciliaria — planificación completa'}}, 'informe.pdf')
+texto = ' '.join(PdfReader('informe.pdf').pages[0].extract_text().split())
+assert 'Íñigo Álvarez' in texto
+assert 'Atención domiciliaria —' in texto
+assert 'planificación completa' in texto
+"""
+            resultado = subprocess.run(
+                [sys.executable, "-c", codigo], cwd=cwd, env=entorno,
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(resultado.returncode, 0, resultado.stderr)
 
 
 if __name__ == "__main__":
