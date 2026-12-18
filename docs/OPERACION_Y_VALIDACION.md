@@ -1,8 +1,8 @@
 # Operación y validación de Optimis
 
-[Índice de documentación](README.md) · [Guía de estudio](GUIA_DE_ESTUDIO.md)
+[Índice de documentación](README.md) · [Referencia técnica](REFERENCIA_TECNICA.md)
 
-Guía de arranque, diagnóstico y estudio del backend; referencia: `main` en `b2e9196`.
+Guía de arranque, diagnóstico y funcionamiento del backend; referencia: `main` en `b2e9196`.
 Ejecutar los comandos desde la raíz. Se describen controles y pruebas existentes;
 no se certifica producción, disponibilidad continua ni aislamiento multiusuario.
 
@@ -268,7 +268,7 @@ No reintentar inmediatamente una planificación larga suponiendo que se abortó.
 No proporciona cancelación forzada, plazo global del cálculo, cola persistente,
 identificador de trabajo recuperable ni reanudación tras caída del proceso.
 Un apagado forzado puede interrumpirlo; la gracia de Compose no garantiza cubrir
-cualquier duración posible. Para estudiar estas decisiones, revisar
+cualquier duración posible. Para consultar estas decisiones, revisar
 [test_planning_admission.py](../tests/test_planning_admission.py), especialmente
 los casos de cancelación HTTP, fallo del worker y cancelación del shutdown.
 
@@ -320,7 +320,7 @@ oficiales fijadas a SHA y checkout sin credenciales persistidas.
 | `integration` | PG 18.7 para las 10 comprobaciones de migración; luego `run_demo.py` con otro PostgreSQL Compose propio |
 | `container` | Build, UID 10001, Compose aislado, migración, PDF dentro de la imagen, salud, 401 y creación/consulta sintéticas |
 
-El ensayo de integración ejecuta API y motores nativamente; el job `container`
+La validación de integración ejecuta API y motores nativamente; el job `container`
 comprueba el empaquetado. No confundir ambas pruebas ni presentar el smoke del
 contenedor como una prueba completa de todos los endpoints.
 No hay secretos de producción ni artifacts publicados. El job `container` genera
@@ -360,7 +360,7 @@ repetir pruebas y auditoría; no silenciar una discrepancia del snapshot.
 | 429 / 503 | Respetar Retry-After y comprobar trabajos/cierre; no crear un bucle agresivo de reintentos |
 | Error de BD tras regenerar `.env` | Conservar el volumen; comprobar si se cambió solo la contraseña del cliente y restaurar/rotar de forma coordinada |
 | Tabla existente / revisión desconocida | Parar el cambio, respaldar y comparar esquema; no hacer stamp, downgrade o borrado a ciegas |
-| Sin coordenadas o rutas | Confirmar proveedor/perfil/red y distinguir visita pendiente de fallo de infraestructura; ensayar primero con la demo |
+| Sin coordenadas o rutas | Confirmar proveedor/perfil/red y distinguir visita pendiente de fallo de infraestructura; reproducir primero con la demo |
 | Demo sin portada o limpieza fallida | Revisar `failure.json`, `environment.json`, `rehearsal.log` y `validation/summary.json`; usar un destino nuevo al repetir |
 
 Si falló la retirada de un proyecto temporal, su nombre queda en `environment.json`.
@@ -381,7 +381,7 @@ No regenerar toda `.env` sobre una base persistente.
 Ante un error interno, conservar la reproducción sintética y el tipo de error;
 no añadir tokens, domicilios o respuestas de proveedores a un issue público.
 
-## 13. Archivos que conservar y código para estudiar
+## 13. Archivos de referencia y recorridos de código
 
 [app/assets/fonts/](../app/assets/fonts/PROVENANCE.md) incluye DejaVu Sans Book y
 Bold 2.35, procedencia fijada, SHA256SUMS y LICENSE_DEJAVU. El generador resuelve las
@@ -394,7 +394,7 @@ la carpeta completa. Compartir solo una ejecución revisada de la demo. Los dato
 retirados y el respaldo del historial anterior permanecen fuera del repositorio
 publicado; véase [HISTORIA_LIMPIA.md](HISTORIA_LIMPIA.md).
 
-| Pregunta de estudio | Función y pruebas de referencia |
+| Pregunta técnica | Función y pruebas de referencia |
 | --- | --- |
 | ¿Por qué no se comparte sesión con la petición? | `PlanningJobRunner._execute_job()` y [test_planning_admission.py](../tests/test_planning_admission.py) |
 | ¿Cómo se evita leer un cuerpo no autorizado? | `SecurityMiddleware.__call__()` y [test_api_security.py](../tests/test_api_security.py) |

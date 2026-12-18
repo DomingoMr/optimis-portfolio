@@ -4,11 +4,11 @@ Optimis es un backend de planificación semanal de asistencia domiciliaria. Gest
 trabajadores, turnos, usuarios y visitas; calcula agendas con restricciones y
 desplazamientos, genera informes PDF y conserva el resultado de las ejecuciones.
 
-Esta documentación permite **entender el sistema desde fuera** y **estudiarlo para
-explicarlo con el código delante**. Las explicaciones describen la implementación;
+Esta documentación describe **el funcionamiento del sistema** y **sus recorridos
+de ejecución con referencias al código**. Las explicaciones describen la implementación;
 las propuestas de evolución se identifican como tales.
 
-## Si estás evaluando el proyecto
+## Componentes y funcionamiento
 
 | Orden | Documento | Qué permite entender |
 | --- | --- | --- |
@@ -22,15 +22,14 @@ las propuestas de evolución se identifican como tales.
 Para empezar ejecutando el sistema, utilizar el [README principal](../README.md).
 Para revisar su alcance de seguridad, consultar [SECURITY.md](../SECURITY.md).
 
-## Si vas a estudiar el proyecto para una entrevista
+## Recorridos de implementación
 
-Empezar por la [Guía de estudio](GUIA_DE_ESTUDIO.md). Propone siete sesiones con
-archivos concretos, ejercicios y criterios de autoevaluación. Incluye un puente
-desde Java/Spring, el recorrido de una petición, 28 preguntas razonadas y relatos
-de distinta duración.
+La [referencia técnica](REFERENCIA_TECNICA.md) desarrolla siete recorridos con
+funciones concretas, casos prácticos y comprobaciones. Incluye una correspondencia
+de conceptos con Java/Spring, el ciclo completo de una petición y preguntas
+frecuentes sobre decisiones, garantías y límites.
 
-No hace falta memorizar todas las constantes. Es más útil poder explicar esta cadena
-y localizar sus decisiones en el repositorio:
+El flujo general conecta estas responsabilidades y sus decisiones en el repositorio:
 
 ```mermaid
 flowchart TD
@@ -40,9 +39,9 @@ flowchart TD
     Calculo --> Salida["PDF, historial e incidencias"]
 ```
 
-Después de cada sesión, responder una pregunta sin leer el documento y comprobar
-la respuesta con una función y una prueba. Preparar la presentación siguiendo el
-[guion de demostración](DEMOSTRACION.md), que puede enseñarse desde archivos offline.
+Cada recorrido enlaza sus explicaciones con funciones y pruebas. El
+[recorrido de demostración](DEMOSTRACION.md) permite contrastar los resultados
+mediante archivos offline.
 
 ## Mapa de afirmaciones y evidencias
 
@@ -80,7 +79,7 @@ evolución posterior cambian los parámetros o la implementación.
 ## Informes de las etapas anteriores
 
 Estos documentos conservan el diagnóstico y la evidencia de su momento. Para
-operar o estudiar el estado actual, utilizar los capítulos anteriores.
+operar o consultar el estado actual, utilizar los capítulos anteriores.
 
 - [Diagnóstico inicial](DIAGNOSTICO_BLOQUE_1.md).
 - [Corrección funcional](CORRECCION_FUNCIONAL_BLOQUE_2.md).
@@ -90,4 +89,4 @@ operar o estudiar el estado actual, utilizar los capítulos anteriores.
 
 El repositorio de portfolio mantiene una historia independiente. Los respaldos y
 la cuarentena locales están excluidos de Git. No forman parte del material que
-debe compartirse con una candidatura.
+se distribuye con el repositorio.

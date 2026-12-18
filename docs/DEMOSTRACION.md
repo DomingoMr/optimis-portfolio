@@ -1,11 +1,11 @@
 # Demostración de Optimis
 
-[Documentación completa](README.md) · [Guía de estudio](GUIA_DE_ESTUDIO.md)
+[Documentación completa](README.md) · [Referencia técnica](REFERENCIA_TECNICA.md)
 
 Esta demo ejecuta el backend con datos inventados y conserva un informe de lo que
-ha ocurrido. Sirve para enseñar el proyecto en una entrevista y para repasar sus
-decisiones técnicas. La presentación propuesta dura entre cinco y ocho minutos;
-la instalación y la ejecución se preparan antes de compartir pantalla.
+ha ocurrido. Permite mostrar el funcionamiento del proyecto y verificar sus
+decisiones técnicas mediante sus artefactos. La instalación y la ejecución deben
+completarse antes de revisar el informe resultante.
 
 El resultado es un **informe HTML estático que puede abrirse sin conexión**, con
 enlaces a PDF y JSON de la ejecución. No es una interfaz de producto ni mantiene
@@ -47,12 +47,12 @@ La salida se guarda bajo `.local-validation/demo-UUID/`; la terminal indica la
 ruta concreta. Si se prefiere una ruta conocida para preparar la presentación:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python scripts/run_demo.py --output-dir .local-validation/demo-entrevista-01
-open .local-validation/demo-entrevista-01/index.html
+PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python scripts/run_demo.py --output-dir .local-validation/demo-ejemplo-01
+open .local-validation/demo-ejemplo-01/index.html
 ```
 
 El segundo comando abre el informe en el navegador de macOS. Para repetir el
-ejemplo hay que elegir otra carpeta, por ejemplo `demo-entrevista-02`: el script
+ejemplo hay que elegir otra carpeta, por ejemplo `demo-ejemplo-02`: el script
 rechaza una salida existente, las rutas fuera de `.local-validation/` y los enlaces
 simbólicos. No sobrescribe ni elimina una demostración anterior.
 
@@ -139,30 +139,30 @@ Los nombres y domicilios son etiquetas sintéticas. La API, PostgreSQL, Alembic,
 OR-Tools y la generación de PDF son reales; la geocodificación y las rutas se
 sustituyen por proveedores locales controlados. No se envían domicilios a terceros.
 
-Antes de la entrevista, abrir el HTML y los PDF y localizar los planes dentro del
+Para revisar una ejecución, abrir el HTML y los PDF y localizar los planes dentro del
 JSON. Conservar esa carpeta como respaldo si no se puede repetir la ejecución en
 directo. Si se comparte material, revisar y copiar únicamente la carpeta de esa
 demo: `.local-validation/` también puede contener respaldos privados del proyecto.
 
-## 4. Guion de cinco a ocho minutos
+## 4. Recorrido de los resultados
 
-Una introducción posible: «Optimis planifica visitas de asistencia domiciliaria
-considerando disponibilidad, duración, continuidad y desplazamientos. Mi trabajo
-combina modelado de restricciones, desarrollo de API y preparación de un entorno
-comprobable. Voy a enseñar una ejecución sintética y cómo trata un caso imposible».
+La demostración recorre una planificación de asistencia domiciliaria que considera
+disponibilidad, duración, continuidad y desplazamientos. Relaciona el modelo de
+restricciones, la API y el entorno de ejecución con los resultados de un caso
+sintético completo y otro imposible.
 
-| Tiempo orientativo | Qué mostrar | Qué explicar |
+| Etapa | Artefacto | Aspecto que comprobar |
 | --- | --- | --- |
-| 0:00–0:45 | Introducción del informe y entradas del caso base. | El problema operativo, el alcance backend y qué condiciones afectan a una visita. |
-| 0:45–1:45 | Resultados del coordinador y de OR-Tools. | Son motores distintos con el mismo contrato de restricciones. Un turno se modela como un vehículo; varios turnos pueden pertenecer a una misma persona. |
-| 1:45–2:45 | Un PDF y su plan en `demo-evidence.json`. | Relacionar las dos visitas y los 60 minutos previstos con lo que se asignó y guardó. Explicar parámetros y métricas sin atribuirles un ahorro comercial. |
-| 2:45–4:00 | `parcial.pdf` y `no_asignable.pdf`. | Una dirección no resuelta queda identificada; un trabajador fijo inexistente no se sustituye silenciosamente. El resultado parcial puede persistirse. |
-| 4:00–5:15 | Una prueba de restricciones y el servicio. | Mostrar un límite concreto: continuidad entre turnos, presupuesto semanal de horas extra o rescate que conserva las condiciones duras. |
-| 5:15–6:15 | Workflow y evidencia de CI. | Instalación fijada, migraciones reales, pruebas del backend, revisión de seguridad y comprobación de la imagen. |
-| 6:15–7:30 | Decisiones y evolución. | Explicar límites del modelo y qué se necesitaría para una operación real con varios clientes. Reservar tiempo para preguntas. |
+| 1 | Introducción del informe y entradas del caso base. | El problema operativo, el alcance backend y qué condiciones afectan a una visita. |
+| 2 | Resultados del coordinador y de OR-Tools. | Son motores distintos con el mismo contrato de restricciones. Un turno se modela como un vehículo; varios turnos pueden pertenecer a una misma persona. |
+| 3 | Un PDF y su plan en `demo-evidence.json`. | Relacionar las dos visitas y los 60 minutos previstos con lo que se asignó y guardó. Comprobar parámetros y métricas sin atribuirles un ahorro comercial. |
+| 4 | `parcial.pdf` y `no_asignable.pdf`. | Una dirección no resuelta queda identificada; un trabajador fijo inexistente no se sustituye silenciosamente. El resultado parcial puede persistirse. |
+| 5 | Una prueba de restricciones y el servicio. | Contrastar un límite concreto: continuidad entre turnos, presupuesto semanal de horas extra o rescate que conserva las condiciones duras. |
+| 6 | Workflow y evidencia de CI. | Instalación fijada, migraciones reales, pruebas del backend, revisión de seguridad y comprobación de la imagen. |
+| 7 | Decisiones y evolución. | Identificar límites del modelo y requisitos para una operación real con varios clientes. |
 
-Para una versión de cinco minutos, mostrar solo uno de los casos parciales y
-reducir la navegación por código. Para una entrevista técnica, ampliar la prueba
+Para una comprobación básica puede revisarse uno de los casos parciales. Para
+revisar una regla concreta, ampliar la prueba
 elegida en lugar de recorrer muchos archivos sin explicar su función.
 
 El caso mínimo no está diseñado para exhibir diferencias espectaculares entre
@@ -172,7 +172,7 @@ presentarse como un benchmark de capacidad del producto.
 
 ## 5. Código y evidencia que conviene tener preparados
 
-| Tema | Dónde mirar | Punto que permite defender |
+| Tema | Dónde mirar | Comportamiento que permite comprobar |
 | --- | --- | --- |
 | Entrada y configuración | [schemas/optimizacion.py](../app/schemas/optimizacion.py) y [router](../app/api/routers/optimizacion.py) | Contrato HTTP, parámetros, validación y descarga del resultado. |
 | Orquestación | [optimizacion_service.py](../app/services/optimizacion_service.py) | Adaptación desde BD, presupuesto entre días, fases, selección del mejor resultado y persistencia. |
@@ -196,9 +196,9 @@ unitaria incluye las protecciones de salida, la recuperación tras fallos de
 limpieza y el tratamiento de las métricas y del HTML. Los resultados recientes
 se consultan en [GitHub Actions](https://github.com/DomingoMr/optimis-portfolio/actions/workflows/ci.yml).
 
-## 6. Preguntas técnicas para ensayar
+## 6. Preguntas frecuentes sobre la demostración
 
-**¿Qué aporta OR-Tools y qué has desarrollado alrededor?**
+**¿Qué aporta OR-Tools y cómo se integra con el resto del sistema?**
 OR-Tools aporta el motor de búsqueda. El proyecto traduce visitas, ventanas,
 trabajadores y desplazamientos a su modelo, configura restricciones y costes y
 convierte la solución en agendas y métricas. El servicio coordina los días, el
@@ -252,7 +252,7 @@ demo no contiene una sesión autenticada ni permite operar la API.
 
 - **Impacto y madurez:** esta demostración no prueba adopción comercial, ahorro
   porcentual ni capacidad de producción. No atribuirle métricas de negocio que
-  no se hayan medido y conservado con una metodología defendible.
+  no se hayan medido y conservado con una metodología documentada.
 - **Calidad de la solución:** las pruebas comprueban sus casos; no acreditan
   optimalidad global ni cobertura de tests del 100 %. El coordinador es una
   heurística, no una medición del rendimiento de coordinadores humanos.

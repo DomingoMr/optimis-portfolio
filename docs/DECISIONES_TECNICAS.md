@@ -1,14 +1,14 @@
 # Decisiones técnicas y alternativas
 
-[Índice de documentación](README.md) · [Guía de estudio](GUIA_DE_ESTUDIO.md)
+[Índice de documentación](README.md) · [Referencia técnica](REFERENCIA_TECNICA.md)
 
 Este documento explica cómo está construido el backend y las consecuencias de sus
-elecciones. Describe la implementación actual y ofrece un razonamiento técnico para
-defenderla; **no reconstruye motivaciones históricas que no estén registradas**.
+elecciones. Describe la implementación actual y sus compromisos técnicos;
+**no reconstruye motivaciones históricas que no estén registradas**.
 Las alternativas son posibilidades de evolución, no funciones ya disponibles.
 
-Para seguir una petición, comenzar por [Arquitectura](ARQUITECTURA.md). Para ensayar
-respuestas, utilizar la [guía de estudio](GUIA_DE_ESTUDIO.md).
+Para seguir una petición, comenzar por [Arquitectura](ARQUITECTURA.md). Para
+consultar casos y preguntas frecuentes, utilizar la [referencia técnica](REFERENCIA_TECNICA.md).
 
 ## 1. Separar el contrato HTTP del modelo del planificador
 
@@ -281,10 +281,10 @@ una referencia y un protocolo de medición. La demo no habilita esas afirmacione
 [renderer](../scripts/demo_report.py), [pruebas](../tests/test_demo_report.py)
 y [guion](DEMOSTRACION.md).
 
-## Cómo defender una decisión
+## Cómo comprobar una decisión
 
 Elegir una entrada, seguir su función hasta el efecto observable y localizar la
 prueba que fallaría si se eliminara la decisión. Después explicar su coste y el
-requisito que justificaría cambiarla. Si no consta quién tomó originalmente una
-decisión o por qué, explicar el comportamiento actual y este razonamiento técnico
-en lugar de inventar la historia del proyecto.
+requisito que justificaría cambiarla. Cuando no consta la motivación histórica de
+una decisión, la referencia se limita al comportamiento observable y a sus
+compromisos técnicos.

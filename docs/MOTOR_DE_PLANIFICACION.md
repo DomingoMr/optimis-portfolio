@@ -1,10 +1,10 @@
-# Motor de planificación: funcionamiento y guía de estudio
+# Motor de planificación: funcionamiento detallado
 
-[Índice de documentación](README.md) · [Guía de estudio](GUIA_DE_ESTUDIO.md)
+[Índice de documentación](README.md) · [Referencia técnica](REFERENCIA_TECNICA.md)
 
 Esta guía explica el comportamiento del código actual: qué representa, qué decide
 y qué límites tiene. Los ejemplos usan personas y tiempos inventados. Sirve para
-seguir una ejecución y para defenderla en una entrevista; no acredita ahorros,
+seguir una ejecución y contrastar sus resultados; no acredita ahorros,
 rendimiento en empresas ni optimalidad global.
 
 El problema consiste en asignar visitas de asistencia a trabajadores y situarlas

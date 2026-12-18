@@ -1,6 +1,6 @@
 # API HTTP y modelo de datos
 
-[Índice de documentación](README.md) · [Guía de estudio](GUIA_DE_ESTUDIO.md)
+[Índice de documentación](README.md) · [Referencia técnica](REFERENCIA_TECNICA.md)
 
 Referencia del contrato implementado por los [routers](../app/api/routers/proyectos.py),
 [schemas Pydantic](../app/schemas/usuario.py) y servicios del repositorio.

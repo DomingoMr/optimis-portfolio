@@ -1,6 +1,6 @@
 # Arquitectura de Optimis
 
-[Índice de documentación](README.md) · [Guía de estudio](GUIA_DE_ESTUDIO.md)
+[Índice de documentación](README.md) · [Referencia técnica](REFERENCIA_TECNICA.md)
 
 Optimis es un backend modular para planificar visitas de asistencia domiciliaria.
 Combina una API privada de operador, persistencia relacional, modelos de planificación

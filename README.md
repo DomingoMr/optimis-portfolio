@@ -8,14 +8,14 @@ un simulador de coordinador determinista para comparar comportamientos con entra
 controladas. El modo predeterminado es `coordinador`; para usar OR-Tools hay que
 seleccionar `modo_planificacion: "optimizador"`.
 
-## Documentación técnica y guía de estudio
+## Documentación técnica detallada
 
-El [índice de documentación](docs/README.md) ofrece dos recorridos: entender el
-proyecto como evaluador externo o estudiarlo para una entrevista. Incluye
+El [índice de documentación](docs/README.md) permite consultar el funcionamiento
+del sistema y seguir sus principales recorridos de ejecución. Incluye
 arquitectura, API y datos, funcionamiento de los motores, operación, decisiones
-técnicas y una [guía de estudio con ejercicios y preguntas](docs/GUIA_DE_ESTUDIO.md).
+técnicas y una [referencia técnica con casos prácticos y preguntas frecuentes](docs/REFERENCIA_TECNICA.md).
 
-## Demostración para una entrevista
+## Demostración reproducible
 
 Con Python 3.13, las dependencias de validación instaladas y Docker Compose disponible:
 
@@ -30,8 +30,8 @@ No lee `.env` ni utiliza geocodificadores externos. El HTML presenta los resulta
 de esa ejecución; no es una interfaz de operación de la API.
 
 La terminal indica dónde abrir `index.html`. La [guía de demostración](docs/DEMOSTRACION.md)
-incluye instalación desde cero, alternativa con PostgreSQL local, un guion de cinco
-a ocho minutos y preguntas técnicas para preparar la entrevista. El caso mínimo
+incluye instalación desde cero, alternativa con PostgreSQL local, un recorrido por
+los resultados y referencias para comprobar cada etapa. El caso mínimo
 comprueba el recorrido; no demuestra ahorros comerciales ni optimalidad global.
 
 ## Arranque rápido con Docker Compose

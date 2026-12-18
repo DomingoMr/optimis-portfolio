@@ -1,36 +1,35 @@
-# Guía de estudio y defensa técnica de Optimis
+# Referencia técnica detallada de Optimis
 
 [Índice de documentación](README.md) · [Guion de demostración](DEMOSTRACION.md)
 
-Esta guía sirve para volver al código, explicar cómo funciona y responder preguntas
-sin depender de recordar cada detalle de memoria. El objetivo es poder enlazar una
-decisión con su implementación, su prueba y sus límites.
+Esta referencia conecta el comportamiento del backend con las funciones que lo
+implementan, las pruebas que lo verifican y sus límites. Incluye recorridos de
+ejecución, casos prácticos, preguntas frecuentes y pautas de diagnóstico.
 
 Describe el estado actual del repositorio. La historia de desarrollo incluye trabajo
 original y mejoras posteriores de corrección, seguridad, entorno y demostración.
-Antes de una entrevista, distinguir qué desarrollaste originalmente, qué cambió
-durante la preparación del portfolio y qué has estudiado después. Una explicación
-técnica razonable no demuestra por sí sola cuál fue la motivación histórica del autor.
+Las explicaciones describen el estado actual y sus consecuencias técnicas; no
+reconstruyen motivaciones históricas que no estén registradas.
 
 Usar esta guía junto con [Arquitectura](ARQUITECTURA.md), [API y datos](API_Y_DATOS.md),
 [Motor de planificación](MOTOR_DE_PLANIFICACION.md), [Operación y validación](OPERACION_Y_VALIDACION.md)
 y el [guion de demostración](DEMOSTRACION.md). El código y las pruebas enlazados son
 la referencia cuando una explicación necesite comprobarse.
 
-## 1. Qué deberías poder explicar al terminar
+## 1. Alcance de la referencia
 
-- Seguir una petición desde la cabecera Bearer hasta el PDF y el plan guardado.
-- Explicar la diferencia entre contrato HTTP, entidades persistidas y modelo del motor.
-- Resolver a mano un caso pequeño de ventanas, turnos y desplazamientos.
-- Justificar qué conserva el rescate y cómo se comparan sus resultados.
-- Explicar por qué cancelar HTTP deja una ejecución ocupando su plaza.
-- Separar una comprobación real del backend de una hipótesis de impacto comercial.
-- Proponer una evolución de producción sin presentarla como una función existente.
+- Recorrido de una petición desde la cabecera Bearer hasta el PDF y el plan guardado.
+- Diferencias entre contrato HTTP, entidades persistidas y modelo del motor.
+- Casos prácticos de ventanas, turnos y desplazamientos.
+- Restricciones conservadas durante el rescate y comparación de sus resultados.
+- Cancelación HTTP y ciclo de vida de una ejecución admitida.
+- Alcance de las comprobaciones del backend frente a hipótesis de impacto comercial.
+- Requisitos de una posible evolución de producción, diferenciados de las funciones existentes.
 
-No hace falta memorizar todos los pesos del solver. Sí hay que saber dónde se
-definen, qué comportamiento incentivan y qué restricciones no pueden compensar.
+Los pesos del solver se interpretan junto a su definición, el comportamiento que
+incentivan y las restricciones que no pueden compensar.
 
-## 2. Un puente desde Java y Spring
+## 2. Correspondencia con conceptos de Java y Spring
 
 | Concepto conocido | Equivalente o mecanismo en este proyecto | Qué conviene entender |
 | --- | --- | --- |
@@ -54,46 +53,46 @@ sus invariantes aunque su entrada habitual proceda de un DTO ya validado.
 un solver en una operación no bloqueante. En Optimis el trabajo largo se envía
 expresamente al executor de [PlanningJobRunner](../app/security/planning_jobs.py).
 
-## 3. Ruta de estudio en siete sesiones
+## 3. Siete recorridos técnicos
 
-Las duraciones son orientativas: reservar entre 45 y 75 minutos por sesión y
-repartir la del motor si hace falta. Los ejercicios usan datos fabricados y las
-pruebas existentes. Los comandos se ejecutan desde la raíz con el entorno de
-validación instalado; no requieren abrir datasets históricos.
+Cada recorrido reúne funciones de referencia, un caso práctico y los aspectos
+que deben verificarse. Los casos usan datos fabricados y las pruebas existentes.
+Los comandos se ejecutan desde la raíz con el entorno de validación instalado;
+no requieren abrir datasets históricos.
 
-### Sesión 1. Dibujar el recorrido de una petición
+### Recorrido 1. Seguir una petición entre capas
 
-**Leer:** [server.py](../app/server.py), `create_app` en [api/app.py](../app/api/app.py),
+**Referencias:** [server.py](../app/server.py), `create_app` en [api/app.py](../app/api/app.py),
 `lanzar_optimizacion` en el [router](../app/api/routers/optimizacion.py) y
 `ejecutar_optimizacion` en el [servicio](../app/services/optimizacion_service.py).
 
-**Ejercicio:** dibujar tres fronteras: HTTP, ejecución del trabajo y persistencia.
+**Caso práctico:** dibujar tres fronteras: HTTP, ejecución del trabajo y persistencia.
 Colocar en ellas autenticación, DTO, admisión, apertura de sesión, solver, PDF y commit.
 Comparar el dibujo con el recorrido de la sección 4.
 
-**Comprobación:** explicar qué recibe el cliente de `POST /optimizar` y qué obtiene
+**Aspectos a verificar:** explicar qué recibe el cliente de `POST /optimizar` y qué obtiene
 de `GET /planificaciones`. Localizar el punto que impide devolver un éxito si falla
-la escritura del plan. Poder hacerlo sin leer todo el servicio en voz alta.
+la escritura del plan.
 
-### Sesión 2. Separar las representaciones del mismo dato
+### Recorrido 2. Separar las representaciones del mismo dato
 
-**Leer:** [schemas de usuario](../app/schemas/usuario.py), [schemas de trabajador](../app/schemas/trabajador.py),
+**Referencias:** [schemas de usuario](../app/schemas/usuario.py), [schemas de trabajador](../app/schemas/trabajador.py),
 [modelos ORM](../app/db/models/usuario.py) y `GestorDatos` en [data_model.py](../app/core/data_model.py).
 
-**Ejercicio:** seguir una visita desde `VisitaCreate` hasta `VisitaUsuario`,
+**Caso práctico:** seguir una visita desde `VisitaCreate` hasta `VisitaUsuario`,
 `VisitaSemanal` y `TareaDiaria`. Anotar qué identificador usa cada capa y cómo una
 hora `09:00` pasa a minutos. Añadir un trabajador con dos turnos a un ejemplo en papel.
 
-**Comprobación:** explicar por qué los UUID de la API no eliminan la limitación de
+**Aspectos a verificar:** explicar por qué los UUID de la API no eliminan la limitación de
 identidad por nombre/dirección que sigue existiendo dentro del motor.
 
-### Sesión 3. Validación, actualización y transacciones
+### Recorrido 3. Validación, actualización y transacciones
 
-**Leer:** `actualizar_usuario` y `actualizar_trabajador` en sus
+**Referencias:** `actualizar_usuario` y `actualizar_trabajador` en sus
 [servicios](../app/services/usuario_service.py), [sesiones](../app/db/session.py),
 `_persistir_planificacion` y [pruebas de persistencia](../tests/test_planning_persistence.py).
 
-**Ejercicio:** partir de un turno `08:00–12:00` e intentar cambiar solo el final
+**Caso práctico:** partir de un turno `08:00–12:00` e intentar cambiar solo el final
 a `07:00`. Predecir qué ocurre antes de mutar la entidad. Después, localizar cómo
 se reemplaza la colección de visitas y se valida la cota final del proyecto.
 
@@ -102,17 +101,17 @@ PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest 
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest discover -s tests -p test_planning_persistence.py -v
 ```
 
-**Comprobación:** explicar `commit`, `refresh` y `rollback`; identificar qué se
+**Aspectos a verificar:** explicar `commit`, `refresh` y `rollback`; identificar qué se
 guarda como JSON y qué datos hacen falta para reproducir una ejecución que ese JSON
 no conserva de forma completa.
 
-### Sesión 4. Entender el motor antes de tocar los pesos
+### Recorrido 4. Relacionar restricciones y pesos del motor
 
-**Leer:** `_ejecutar_pipeline_optimizacion`, `_puntuacion_plan_diario`,
+**Referencias:** `_ejecutar_pipeline_optimizacion`, `_puntuacion_plan_diario`,
 [OptimizadorRutas](../app/core/optimizer.py), [SimuladorCoordinador](../app/core/coordinator_simulator.py)
 y [PlanificadorAsignacionSemanal](../app/core/weekly_assignment.py).
 
-**Ejercicio:** plantear dos visitas del mismo trabajador: una termina a las `10:00`
+**Caso práctico:** plantear dos visitas del mismo trabajador: una termina a las `10:00`
 y la siguiente debe empezar a las `10:01`; el viaje tarda 120 segundos. Explicar
 por qué el caso no cabe, aunque las visitas por separado entren en sus ventanas.
 Repetir el razonamiento situándolas en turnos distintos de esa misma persona.
@@ -122,16 +121,16 @@ PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest 
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest discover -s tests -p test_planning_pipeline.py -v
 ```
 
-**Comprobación:** distinguir CP-SAT semanal y Routing diario; nombrar cuatro
+**Aspectos a verificar:** distinguir CP-SAT semanal y Routing diario; nombrar cuatro
 restricciones que el rescate mantiene; explicar cómo el servicio impide escoger
 un segundo resultado peor que el primero.
 
-### Sesión 5. Seguridad y concurrencia con un caso de fallo
+### Recorrido 5. Seguridad y concurrencia ante un fallo
 
-**Leer:** [SecurityMiddleware](../app/security/middleware.py), [autenticación](../app/security/auth.py),
+**Referencias:** [SecurityMiddleware](../app/security/middleware.py), [autenticación](../app/security/auth.py),
 [límites](../app/security/limits.py) y `PlanningJobRunner`.
 
-**Ejercicio:** dibujar dos trabajos ocupando las dos plazas. El cliente del primero
+**Caso práctico:** dibujar dos trabajos ocupando las dos plazas. El cliente del primero
 cancela su espera y llega un tercero. Predecir la respuesta del tercero y señalar
 el callback que finalmente libera la plaza. Después, explicar qué ocurre al cerrar
 la aplicación mientras un trabajo sigue ejecutándose.
@@ -140,40 +139,40 @@ la aplicación mientras un trabajo sigue ejecutándose.
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest discover -s tests -p test_planning_admission.py -v
 ```
 
-**Comprobación:** explicar qué queda protegido por el token, por qué CORS no
+**Aspectos a verificar:** explicar qué queda protegido por el token, por qué CORS no
 identifica usuarios y qué cambia al ejecutar varios procesos o réplicas.
 
-### Sesión 6. Demostrar que el entorno y el esquema se pueden reconstruir
+### Recorrido 6. Reconstruir el entorno y el esquema
 
-**Leer:** [Dockerfile](../Dockerfile), [Compose](../compose.yaml),
+**Referencias:** [Dockerfile](../Dockerfile), [Compose](../compose.yaml),
 [migración inicial](../alembic/versions/0001_initial_schema.py),
 [workflow](../.github/workflows/ci.yml) y [operación](OPERACION_Y_VALIDACION.md).
 
-**Ejercicio:** explicar el orden base de datos → migración → API y separar el
+**Caso práctico:** explicar el orden base de datos → migración → API y separar el
 modo normal del recorrido de demo. Elegir un fallo de la tabla de diagnóstico
 de la sección 7 y describir cómo lo comprobarías sin borrar volúmenes ajenos.
 
-**Comprobación:** indicar qué usan PostgreSQL real, SQLite o proveedores sintéticos;
+**Aspectos a verificar:** indicar qué usan PostgreSQL real, SQLite o proveedores sintéticos;
 explicar qué fija `constraints-validated.txt` y qué sigue dependiendo del entorno.
 Una instalación correcta y una auditoría de versiones aportan evidencias distintas.
 
-### Sesión 7. Ensayar una explicación que se pueda interrumpir
+### Recorrido 7. Contrastar la ejecución con sus artefactos
 
 **Preparar:** ejecutar la [demostración](DEMOSTRACION.md) con una carpeta nueva,
 abrir sus cuatro PDF y localizar los planes en `demo-evidence.json`. El script
 inicia recursos temporales; leer sus requisitos antes de ejecutarlo.
 
-**Ejercicio:** contar el proyecto en dos minutos y permitir una interrupción en
-cualquier palabra técnica: «continuidad», «sesión», «rescate», «migración» o «cola».
-Responder con el archivo concreto y una prueba o un resultado que lo respalde.
+**Caso práctico:** relacionar continuidad, sesión, rescate, migración y admisión
+de trabajos con el archivo que implementa cada responsabilidad y con una prueba
+o resultado que lo respalde.
 
-**Comprobación:** poder enseñar una visita pendiente con su causa, un plan guardado
+**Aspectos a verificar:** poder enseñar una visita pendiente con su causa, un plan guardado
 y un test de regresión. Conservar la carpeta de esa demo como respaldo offline;
 no compartir la carpeta `.local-validation/` completa, que puede contener copias privadas.
 
 ## 4. Un POST de principio a fin
 
-Estudiar este recorrido siguiendo funciones, no solo nombres de carpetas:
+El recorrido enlaza las funciones que intervienen en una ejecución:
 
 1. Uvicorn importa `app.server:app`; `create_app` configura routers, seguridad y lifespan.
 2. `TrustedHostMiddleware` comprueba el host. CORS procesa los orígenes y los
@@ -201,13 +200,13 @@ revierte y no devuelve el PDF como éxito; si el cliente deja de esperar, el tra
 puede seguir calculando y llegar a guardar el plan. El historial permite consultar
 resultados, pero no existe un identificador de job entregado antes del cálculo.
 
-## 5. Veintiocho preguntas de entrevista
+## 5. Preguntas frecuentes sobre la implementación
 
 Cada respuesta es un punto de partida. Antes de usarla, abrir la función enlazada
 y explicarla con palabras propias. No presentar una alternativa futura como una
 decisión ya implementada.
 
-### 1. ¿Qué problema resuelve y qué puedes demostrar?
+### 1. ¿Qué problema resuelve y qué comprueba la demostración?
 
 Transforma trabajadores, usuarios y visitas en agendas semanales considerando
 condiciones horarias y desplazamientos. Se puede demostrar el recorrido API → BD
@@ -215,7 +214,7 @@ condiciones horarias y desplazamientos. Se puede demostrar el recorrido API → 
 sus resultados sintéticos; no acredita adopción comercial ni ahorros de una empresa.
 Fuente: [demostración](DEMOSTRACION.md) y [servicio](../app/services/optimizacion_service.py).
 
-### 2. ¿Cómo justificas la separación de capas?
+### 2. ¿Qué aporta la separación de capas?
 
 El router atiende el contrato HTTP, el servicio coordina el caso de uso y el core
 recibe estructuras de planificación. Esto permite compartir el pipeline entre API
@@ -394,7 +393,7 @@ operaciones secuenciales y rechazan entradas grandes. Dos transacciones concurre
 pueden competir tras comprobar la misma capacidad. Una cuota estricta necesitaría
 coordinación transaccional adicional. Fuente: [limits.py](../app/security/limits.py) y [pruebas de cotas](../tests/test_resource_limits.py).
 
-### 26. ¿Qué sabes por las pruebas y qué seguirías sin saber?
+### 26. ¿Qué acreditan las pruebas y qué queda fuera de su alcance?
 
 Las regresiones comprueban casos concretos de restricciones, persistencia, seguridad
 y concurrencia; algunas usan SQLite o sustitutos. La integración usa PostgreSQL y
@@ -402,35 +401,34 @@ HTTP reales con geografía sintética. La CI comprueba también la imagen. Esa e
 no mide por sí sola cobertura del 100 %, rendimiento con carga empresarial o
 correctitud de un dataset OSRM real. Fuente: [validación](OPERACION_Y_VALIDACION.md).
 
-### 27. ¿Cómo defenderías las métricas de la demo?
+### 27. ¿Cómo se interpretan las métricas de la demo?
 
-Relacionaría visitas solicitadas, planes persistidos y PDF, distinguiendo cada
+Se relacionan visitas solicitadas, planes persistidos y PDF, distinguiendo cada
 minuto de servicio, viaje e incidencia. El caso base tiene dos visitas de 30 minutos
 y usa 120 segundos entre puntos distintos. Eso demuestra el recorrido probado;
 no permite deducir ahorro porcentual ni productividad de coordinadores humanos.
 Fuente: [run_demo.py](../scripts/run_demo.py) y [demo_report.py](../scripts/demo_report.py).
 
-### 28. ¿Qué priorizarías para una operación real con varios clientes?
+### 28. ¿Qué prioridades tendría una operación real con varios clientes?
 
-Primero acordaría reglas de negocio, identidad estable y autorización por cliente.
-Después evaluaría jobs durables con estado/idempotencia, límites coordinados,
+Primero deben acordarse reglas de negocio, identidad estable y autorización por cliente.
+Después pueden evaluarse jobs durables con estado/idempotencia, límites coordinados,
 observabilidad y pruebas de capacidad. La geografía y el consentimiento para mover
 citas también necesitan validación. Son propuestas de evolución, no capacidades
 del sistema actual. Fuente: [límites del modelo](MOTOR_DE_PLANIFICACION.md) y [operación](OPERACION_Y_VALIDACION.md).
 
-## 6. Tres relatos para ensayar
+## 6. Visión funcional y mapa de responsabilidades
 
-### Treinta segundos
+### Resumen del sistema
 
-«Optimis es un backend para planificar visitas de asistencia domiciliaria. Combina
+Optimis es un backend para planificar visitas de asistencia domiciliaria. Combina
 una API con PostgreSQL, un modelo de restricciones y un motor OR-Tools para producir
-agendas y un informe PDF. El portfolio permite repetir una ejecución con datos
-sintéticos y ver también qué ocurre cuando una visita no se puede atender. Puedo
-explicar el recorrido completo y los límites que habría que resolver para operarlo».
+agendas y un informe PDF. La demostración permite repetir una ejecución con datos
+sintéticos y observar qué ocurre cuando una visita no se puede atender.
 
-### Dos minutos
+### Problema y procesamiento
 
-«El problema tiene dos partes: gestionar trabajadores y visitas, y transformar esa
+El problema tiene dos partes: gestionar trabajadores y visitas, y transformar esa
 información en una agenda factible. Una visita necesita duración, horario y, en
 algunos casos, un trabajador fijo; además hay que dejar tiempo para desplazarse.
 La implementación separa el contrato HTTP, la persistencia y el modelo del cálculo.
@@ -441,18 +439,18 @@ puede realizar antes una asignación semanal aproximada con CP-SAT. El resultado
 incluye visitas atendidas, pendientes y métricas. Se genera un PDF y se guarda el
 plan antes de responder.
 
-La preparación actual del portfolio añade evidencias de restricciones, seguridad,
-migraciones y una demo reproducible. Puedo mostrar un caso completo y otro imposible
-sin relajar silenciosamente las reglas. Las rutas de la demo son sintéticas y no
-representan una medición de ahorro de un cliente. Si evolucionara a una operación
-con varios clientes, priorizaría identidad, permisos y ejecución durable».
+La validación incluye evidencias de restricciones, seguridad, migraciones y una
+demo reproducible con un caso completo y otro imposible, sin relajar silenciosamente
+las reglas. Las rutas de la demo son sintéticas y no representan una medición de
+ahorro de un cliente. Una evolución con varios clientes requeriría evaluar identidad,
+permisos y ejecución durable.
 
-### Cinco minutos con navegación por código
+### Mapa de responsabilidades y evidencias
 
-Dedicar aproximadamente un minuto a cada punto, dejando que las preguntas cambien
-el orden. Sustituir cualquier frase de autoría por lo que corresponda a tu historia real.
+La siguiente tabla relaciona las responsabilidades con sus puntos de entrada y
+los artefactos que permiten comprobarlas.
 
-| Minuto | Contenido | Archivo o evidencia que tener preparado |
+| Orden | Contenido | Archivo o evidencia de referencia |
 | --- | --- | --- |
 | 1 | Problema, datos de entrada y alcance del caso mostrado. | Informe de demo y `dataset` en `demo-evidence.json`. |
 | 2 | Una petición, la plaza del runner y su sesión hasta el commit. | `lanzar_optimizacion`, `_execute_job`, `ejecutar_optimizacion`. |
@@ -460,10 +458,9 @@ el orden. Sustituir cualquier frase de autoría por lo que corresponda a tu hist
 | 4 | Resultado parcial, PDF e historial; qué representa cada métrica. | `parcial.pdf`, plan JSON y `_persistir_planificacion`. |
 | 5 | Verificación, límites y evolución razonada. | CI correspondiente al commit y una propuesta de la pregunta 28. |
 
-Para hablar de IA: «Utilicé asistencia de IA para acelerar desarrollo y revisión.
-Antes de presentar el estado actual he seguido el flujo, estudiado las decisiones
-y contrastado los casos que enseño con sus pruebas». Solo afirmar esa última parte
-después de completar el estudio; un test verde no sustituye poder explicar su condición.
+Los cambios realizados con asistencia de IA deben revisarse siguiendo el flujo
+afectado, sus decisiones y los casos cubiertos por pruebas. Una ejecución correcta
+de un test acredita su condición concreta, no una revisión completa del sistema.
 
 ## 7. Diagnóstico: qué mirar antes de cambiar código
 
@@ -481,21 +478,20 @@ después de completar el estudio; un test verde no sustituye poder explicar su c
 | Las agendas de homónimos parecen mezcladas. | Identidades del core y referencias por nombre; no solo UUID ORM. | [GestorDatos](../app/core/data_model.py). |
 | No aparece un informe de demo correcto. | `summary.json`, limpieza y logs del intento; usar otra carpeta al repetir. | [demostración](DEMOSTRACION.md), [driver](../scripts/run_demo.py). |
 
-## 8. Comprobación personal antes de enseñar el proyecto
+## 8. Comprobaciones de coherencia técnica
 
-- [ ] Puedo reconstruir el recorrido de la sección 4 sin consultar una explicación generada.
-- [ ] Distingo mi desarrollo original de las mejoras posteriores del portfolio.
-- [ ] Puedo explicar una prueba de restricciones por su entrada, resultado y regla protegida.
-- [ ] Sé por qué un trabajo cancelado desde HTTP puede dejar un nuevo plan en el historial.
-- [ ] Distingo UUID de API, identidad del core, trabajador real y turno virtual.
-- [ ] Entiendo cuándo se usa CP-SAT y cuándo Routing; no prometo optimalidad global.
-- [ ] Puedo explicar el alcance de espera, extra, rescate y arrastres entre días.
-- [ ] Sé qué es real y qué es sintético en el material de demostración.
-- [ ] Tengo el HTML, los PDF y sus JSON comprobados y localizables antes de compartir pantalla.
-- [ ] Sé qué prueba usa un sustituto y qué validación necesita PostgreSQL o Docker reales.
-- [ ] Puedo describir dos limitaciones actuales y una evolución concreta con su coste.
-- [ ] No uso «producción», «multiusuario», «auditoría completa» o cifras de ahorro sin evidencia que los respalde.
+- [ ] El recorrido de la sección 4 coincide con los puntos de entrada y llamadas del código.
+- [ ] Las mejoras de corrección, seguridad, entorno y demostración están diferenciadas en el historial.
+- [ ] Cada prueba de restricciones identifica entrada, resultado y regla protegida.
+- [ ] La cancelación de la espera HTTP se distingue de la finalización del trabajo y su persistencia.
+- [ ] UUID de API, identidad del core, trabajador real y turno virtual se interpretan por separado.
+- [ ] Se identifica cuándo se usa CP-SAT y cuándo Routing, con sus límites de optimalidad.
+- [ ] Espera, extra, rescate y arrastres entre días mantienen su alcance documentado.
+- [ ] Los datos reales y los sustitutos sintéticos de la demostración están identificados.
+- [ ] HTML, PDF y JSON de una ejecución son coherentes entre sí y están localizables.
+- [ ] Las pruebas con sustitutos se distinguen de las validaciones con PostgreSQL o Docker reales.
+- [ ] Las limitaciones actuales y las propuestas de evolución están diferenciadas.
+- [ ] Las afirmaciones de producción, varios usuarios, auditoría o ahorro tienen evidencias acordes a su alcance.
 
-Si una casilla no se puede marcar, volver a la sesión correspondiente y resolver
-su ejercicio. El objetivo es poder razonar una situación nueva con las reglas del
-proyecto, aunque no se recuerde el nombre exacto de una función.
+Si una comprobación no se cumple, consultar el recorrido correspondiente y
+contrastar su caso práctico con el código y las pruebas enlazadas.
