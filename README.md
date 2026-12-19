@@ -224,10 +224,12 @@ fijadas a SHA, permisos de lectura y credenciales efímeras para los servicios.
 La [guía de operación y validación](docs/OPERACION_Y_VALIDACION.md) detalla el
 alcance de las pruebas locales, Linux y Docker.
 
-## Seguridad y evolución
+## Seguridad y mantenimiento
 
 [SECURITY.md](SECURITY.md) describe el acceso de operador, la gestión de datos y los
-límites de despliegue. La [historia de publicación](docs/HISTORIA_LIMPIA.md) explica
-la preparación de esta copia pública y su separación del repositorio original privado.
-Los [informes de evolución](docs/README.md#informes-de-las-etapas-anteriores)
-conservan la evidencia de las correcciones y validaciones anteriores.
+límites de despliegue. Las [decisiones técnicas](docs/DECISIONES_TECNICAS.md) relacionan
+las elecciones del sistema con sus costes, alternativas y pruebas; la
+[guía de operación](docs/OPERACION_Y_VALIDACION.md) recoge los procedimientos vigentes.
+
+Este repositorio es una publicación independiente de Optimis. Su historial registra
+la evolución de esta copia, no la cronología completa del desarrollo original.

@@ -388,7 +388,11 @@ Pruebas: [totales frente a medias](../tests/test_metricas_comerciales.py#L14),
 ## 13. PDF, JSON y transacción
 
 El PDF combina resumen, métricas y agenda por trabajador. Usa fuentes incluidas en
-el repositorio; las agendas largas continúan en páginas adicionales sin truncar visitas.
+el repositorio; la agenda mide el texto envuelto y continúa en páginas adicionales
+repitiendo las cabeceras, sin truncar visitas. Las pruebas contrastan el texto
+completo y los límites de las cajas con nombres, acentos y líneas largas. Las tablas
+de resumen mantienen sus abreviaciones; la conservación completa se refiere a la agenda.
+
 En HTTP se genera en un fichero temporal, se lee a bytes y se elimina en `finally`.
 Solo después se guarda la planificación; si falla la persistencia, no se responde
 como si la ejecución se hubiera almacenado correctamente.

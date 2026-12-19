@@ -190,9 +190,14 @@ bytes (413), antes que el de elementos o datos (422).
 ## 5. Respuestas: documento frente a historial
 
 `POST /optimizar` espera al trabajo y devuelve bytes PDF con `Content-Disposition:
-attachment`, nombre ASCII saneado y alternativa UTF-8. No devuelve JSON, ID de job
-ni `Location`. El servicio genera el PDF, lee sus bytes, retira el temporal y después
-persiste el resultado. No hay un archivo PDF guardado en la tabla de planes.
+attachment`, nombre ASCII saneado y alternativa UTF-8 mediante `filename*`. El
+nombre conserva la extensión `.pdf`, elimina controles y separadores peligrosos
+y se limita a 180 bytes. Las [pruebas de descarga](../tests/test_download_headers.py)
+cubren Unicode y nombres largos.
+
+La respuesta no devuelve JSON, ID de job ni `Location`. El servicio genera el PDF,
+lee sus bytes, retira el temporal y después persiste el resultado. No hay un archivo
+PDF guardado en la tabla de planes.
 
 Cada elemento de `GET /planificaciones` tiene `id`, `proyecto_id`, `creada_en` y:
 

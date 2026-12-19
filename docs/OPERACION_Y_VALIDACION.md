@@ -388,11 +388,9 @@ Bold 2.35, procedencia fijada, SHA256SUMS y LICENSE_DEJAVU. El generador resuelv
 rutas desde `__file__` y no descarga fuentes al ejecutar. Conservar los avisos de
 licencia al distribuirlas; una actualización exige revisar procedencia y hashes.
 
-`.local-validation/` puede contener demos sintéticas **y** respaldos privados del
-proyecto original/cuarentenas. Estar ignorado no equivale a ser publicable: no subir
-la carpeta completa. Compartir solo una ejecución revisada de la demo. Los datos
-retirados y el respaldo del historial anterior permanecen fuera del repositorio
-publicado; véase [HISTORIA_LIMPIA.md](HISTORIA_LIMPIA.md).
+`.local-validation/` puede contener demos sintéticas y otros archivos privados.
+Estar ignorado no equivale a ser publicable: no subir la carpeta completa.
+Compartir solo una ejecución revisada de la demo, con sus datos y logs comprobados.
 
 | Pregunta técnica | Función y pruebas de referencia |
 | --- | --- |

@@ -75,18 +75,3 @@ semanal. Las pruebas y limitaciones específicas se explican en cada capítulo.
 Los enlaces a funciones, pruebas y configuración permiten contrastar las
 explicaciones. El código y los manifiestos actuales son la referencia si en una
 evolución posterior cambian los parámetros o la implementación.
-
-## Informes de las etapas anteriores
-
-Estos documentos conservan el diagnóstico y la evidencia de su momento. Para
-operar o consultar el estado actual, utilizar los capítulos anteriores.
-
-- [Diagnóstico inicial](DIAGNOSTICO_BLOQUE_1.md).
-- [Corrección funcional](CORRECCION_FUNCIONAL_BLOQUE_2.md).
-- [Seguridad](SEGURIDAD_BLOQUE_3.md).
-- [Historia limpia](HISTORIA_LIMPIA.md).
-- [Entorno y CI del bloque 4](ENTORNO_Y_CI_BLOQUE_4.md).
-
-El repositorio de portfolio mantiene una historia independiente. Los respaldos y
-la cuarentena locales están excluidos de Git. No forman parte del material que
-se distribuye con el repositorio.

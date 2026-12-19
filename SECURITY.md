@@ -44,27 +44,13 @@ El geocodificador normal envía direcciones a Nominatim y, si se configura la cl
 a Google Maps. El diagnóstico usa proveedores sintéticos y no realiza ese envío.
 La matriz OSRM se consulta al servicio local configurado en el adaptador.
 
-## Repositorio e historial
+## Datos y comprobaciones del repositorio
 
-Los CSV, PDF y el estado de asignaciones históricos se retiraron del árbol de
-trabajo y se guardaron con hashes en una cuarentena local ignorada. `examples/`
-contiene dos CSV fabricados; sus domicilios no son direcciones geocodificables.
-
-La copia de publicación parte de una **historia independiente con un único commit raíz**;
-las mejoras posteriores añaden commits sobre esa base limpia.
-No incorpora los commits, refs, reflogs u objetos antiguos. El repositorio anterior,
-sus cambios pendientes y la cuarentena se conservan en un respaldo privado local
-fuera de lo versionado. Véase [Historia limpia](docs/HISTORIA_LIMPIA.md).
-
-La historia limpia se mantiene en
-[DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio),
-repositorio creado inicialmente en privado para preparar y revisar la copia de
-portfolio destinada a consulta pública. La publicación del código no cambia el
+`examples/` contiene dos CSV sintéticos con nombres y domicilios inventados. Los
+datos operativos, credenciales, bases de datos e informes reales no forman parte
+del material distribuido. Revisar cualquier archivo antes de publicarlo, también
+si está en una carpeta ignorada por Git. La publicación del código no cambia el
 modelo de acceso de la API ni distribuye sus credenciales de operador.
-No se ha sustituido el repositorio original `DomingoMr/optimis`, que permanece
-privado y sin modificaciones. El respaldo y la cuarentena están ignorados y no
-se han subido al repositorio nuevo. Esta publicación independiente no elimina
-ramas, tags, cachés o copias del repositorio anterior.
 
 ```bash
 python scripts/check_repository_security.py --scope worktree
@@ -100,7 +86,7 @@ El pool es local a cada proceso: más procesos multiplican sus plazas; no existe
 un límite global distribuido. Los trabajos no tienen cancelación forzada ni un
 presupuesto de ejecución completo impuesto por otro proceso. La creación automática
 de tablas solo es una opción explícita de desarrollo. El arranque normal aplica las
-[migraciones Alembic versionadas](docs/ENTORNO_Y_CI_BLOQUE_4.md) antes de iniciar la API.
+[migraciones Alembic versionadas](docs/OPERACION_Y_VALIDACION.md#5-arranque-nativo-y-esquema-versionado) antes de iniciar la API.
 
 Comunicar incidencias por un canal privado acordado con el mantenedor, usando
 reproducciones sintéticas. No adjuntar credenciales, domicilios, bases de datos o

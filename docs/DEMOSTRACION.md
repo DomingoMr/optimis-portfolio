@@ -141,7 +141,7 @@ sustituyen por proveedores locales controlados. No se envían domicilios a terce
 Para revisar una ejecución, abrir el HTML y los PDF y localizar los planes dentro del
 JSON. Conservar esa carpeta como respaldo si no se puede repetir la ejecución en
 directo. Si se comparte material, revisar y copiar únicamente la carpeta de esa
-demo: `.local-validation/` también puede contener respaldos privados del proyecto.
+demo: `.local-validation/` puede contener otros archivos privados ajenos a esa ejecución.
 
 ## 4. Recorrido de los resultados
 
@@ -180,13 +180,12 @@ interpretarse como un benchmark de capacidad del producto.
 | Regresiones | [test_optimizer_constraints.py](../tests/test_optimizer_constraints.py), [test_coordinator_constraints.py](../tests/test_coordinator_constraints.py) y [test_planning_pipeline.py](../tests/test_planning_pipeline.py) | Ejemplos concretos de restricciones que deben mantenerse en rescate y a lo largo de la semana. |
 | Trabajo concurrente | [planning_jobs.py](../app/security/planning_jobs.py) y [test_planning_admission.py](../tests/test_planning_admission.py) | Admisión acotada, sesiones propias y comportamiento ante cancelación HTTP. |
 | Esquema | [0001_initial_schema.py](../alembic/versions/0001_initial_schema.py) y [validate_migrations.py](../scripts/validate_migrations.py) | Creación versionada, comparación con modelos y ciclo de migración en una BD efímera. |
-| Automatización | [ci.yml](../.github/workflows/ci.yml) y [bloque 4](ENTORNO_Y_CI_BLOQUE_4.md) | Qué comprueba cada job y qué evidencia existe de la ejecución remota. |
+| Automatización | [ci.yml](../.github/workflows/ci.yml) y [operación y validación](OPERACION_Y_VALIDACION.md#10-ci-cinco-jobs-con-responsabilidades-distintas) | Qué comprueba cada job y cómo interpretar su alcance. |
 
-Los cinco jobs de la primera CI del bloque 4 terminaron correctamente; su
-[ejecución y alcance](https://github.com/DomingoMr/optimis-portfolio/actions/runs/50177288603)
-están documentados en el informe correspondiente. Ese resultado pertenece al
-commit allí indicado: no sustituye la comprobación de una nueva ejecución de la
-demo ni acredita cambios posteriores automáticamente.
+La [guía de operación y validación](OPERACION_Y_VALIDACION.md#9-qué-valida-cada-herramienta)
+distingue las comprobaciones unitarias, de integración y de contenedor. Cada
+resultado de CI corresponde al commit de su ejecución; no acredita cambios
+posteriores ni sustituye repetir la demo en el entorno que se quiere comprobar.
 
 En el workflow actual, el job de integración está configurado para ejecutar
 `scripts/run_demo.py` con su PostgreSQL de Compose aislado. Así se comprueban
@@ -271,6 +270,6 @@ demo no contiene una sesión autenticada ni permite operar la API.
   una arquitectura de acceso para varios clientes.
 
 El código y las regresiones enlazadas permiten relacionar cada resultado con la
-regla que lo produce y el alcance de su validación. Los informes de
-[corrección funcional](CORRECCION_FUNCIONAL_BLOQUE_2.md) y
-[seguridad](SEGURIDAD_BLOQUE_3.md) conservan la evidencia de las comprobaciones anteriores.
+regla que lo produce y el alcance de su validación. Las
+[decisiones técnicas](DECISIONES_TECNICAS.md) explican los compromisos de cada elección;
+[SECURITY.md](../SECURITY.md) detalla el modelo de acceso y los límites de seguridad.
