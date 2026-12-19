@@ -5,7 +5,7 @@
 Referencia del contrato implementado por los [routers](../app/api/routers/proyectos.py),
 [schemas Pydantic](../app/schemas/usuario.py) y servicios del repositorio.
 El recorrido interno está en [Arquitectura](ARQUITECTURA.md); instalación y secretos
-se preparan siguiendo el [README](../README.md), sin copiar credenciales a ejemplos.
+se preparan siguiendo el [README](../README.es.md), sin copiar credenciales a ejemplos.
 
 ## 1. Acceso, formatos y protecciones comunes
 

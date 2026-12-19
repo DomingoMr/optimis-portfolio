@@ -8,7 +8,7 @@ en memoria y adaptadores geográficos/PDF. Los módulos se ejecutan en el mismo 
 no son microservicios. PostgreSQL y el servidor OSRM son servicios separados.
 
 Este documento describe la implementación del repositorio. El contrato de consumo
-está en [API y datos](API_Y_DATOS.md); el arranque en el [README](../README.md) y el
+está en [API y datos](API_Y_DATOS.md); el arranque en el [README](../README.es.md) y el
 recorrido sintético en [Demostración](DEMOSTRACION.md).
 
 ## 1. Entradas: qué camino ejecuta cada una

@@ -1,77 +1,49 @@
-# Documentación de Optimis
+# Optimis documentation
 
-Optimis es un backend de planificación semanal de asistencia domiciliaria. Gestiona
-trabajadores, turnos, usuarios y visitas; calcula agendas con restricciones y
-desplazamientos, genera informes PDF y conserva el resultado de las ejecuciones.
+**English** · [Español](README.es.md)
 
-Esta documentación describe **el funcionamiento del sistema** y **sus recorridos
-de ejecución con referencias al código**. Las explicaciones describen la implementación;
-las propuestas de evolución se identifican como tales.
+Optimis is a weekly home-care scheduling backend. It manages workers, shifts,
+service users and visits; builds schedules with travel and availability constraints;
+and returns PDF reports while retaining planning results in PostgreSQL.
 
-## Componentes y funcionamiento
+Start with the [main README](../README.md) for setup and the synthetic demonstration.
+The [technical overview](OVERVIEW.md) provides an English walkthrough of the backend,
+its planning stages and the limits of its guarantees. The detailed guides below
+are in Spanish; their existing filenames and source-code links are retained.
 
-| Orden | Documento | Qué permite entender |
+## Reading paths
+
+| Goal | Start here | Language |
 | --- | --- | --- |
-| 1 | [Arquitectura](ARQUITECTURA.md) | Componentes, puntos de entrada, flujo HTTP, hilo de cálculo, almacenamiento y fronteras. |
-| 2 | [API y datos](API_Y_DATOS.md) | Recursos, contratos, ejemplos, validación, actualizaciones, cargas masivas y formato de resultados. |
-| 3 | [Motor de planificación](MOTOR_DE_PLANIFICACION.md) | Modelo de visitas y turnos, CP-SAT semanal, rutas diarias, rescate, métricas y restricciones. |
-| 4 | [Operación y validación](OPERACION_Y_VALIDACION.md) | Configuración, arranque, migraciones, seguridad, concurrencia, pruebas, CI y diagnóstico. |
-| 5 | [Decisiones técnicas](DECISIONES_TECNICAS.md) | Problemas que resuelve cada elección, sus costes, alternativas y evidencia en código. |
-| 6 | [Demostración](DEMOSTRACION.md) | Repetir un recorrido sintético y observar PDF, planes persistidos y resultados parciales. |
+| Understand the design and follow a planning request | [Technical overview](OVERVIEW.md) | English |
+| Run the synthetic case and inspect its artifacts | [Demonstration](DEMOSTRACION.md) | Spanish; the main README also gives the entry commands in English |
+| Follow HTTP, worker threads, persistence and adapter boundaries | [Architecture](ARQUITECTURA.md) | Spanish |
+| Inspect the weekly assignment and daily routing models | [Planning engine](MOTOR_DE_PLANIFICACION.md) | Spanish |
+| Check resources, validation, bulk operations and result formats | [API and data](API_Y_DATOS.md) | Spanish |
+| Configure the service and understand diagnostics, tests and CI | [Operation and validation](OPERACION_Y_VALIDACION.md) | Spanish |
+| Examine design choices, costs and possible alternatives | [Technical decisions](DECISIONES_TECNICAS.md) | Spanish |
+| Trace concrete functions, examples and edge cases | [Detailed technical reference](REFERENCIA_TECNICA.md) | Spanish |
+| Review the operator trust model and resource limits | [Security](../SECURITY.md) | Spanish |
 
-Para empezar ejecutando el sistema, utilizar el [README principal](../README.md).
-Para revisar su alcance de seguridad, consultar [SECURITY.md](../SECURITY.md).
+The detailed reference follows seven implementation paths and links explanations
+to the relevant functions and tests. The guides distinguish current behavior from
+possible future improvements; an alternative discussed in a decision record is
+not an implemented feature.
 
-## Recorridos de implementación
+## Interpreting results and validation
 
-La [referencia técnica](REFERENCIA_TECNICA.md) desarrolla siete recorridos con
-funciones concretas, casos prácticos y comprobaciones. Incluye una correspondencia
-de conceptos con Java/Spring, el ciclo completo de una petición y preguntas
-frecuentes sobre decisiones, garantías y límites.
+The synthetic demonstration exercises the API, PostgreSQL, planner and PDF renderer
+with substituted geographical providers. It produces static HTML, PDF and JSON
+artifacts; it does not leave a running product interface or API. Its minimal case
+disables weekly continuity, so that case is not evidence that the CP-SAT weekly
+assignment was exercised.
 
-El flujo general conecta estas responsabilidades y sus decisiones en el repositorio:
+The repository includes tests and CI for specific behaviors. Detailed validation
+records identify the commits and runs to which their counts refer. Those results
+do not establish global optimality, commercial savings, production capacity or
+100% test coverage. Consult the current [workflow](../.github/workflows/ci.yml)
+and the relevant guide for each check's scope.
 
-```mermaid
-flowchart TD
-    Entrada["Petición y validación"] --> Trabajo["Admisión y sesión del trabajo"]
-    Trabajo --> Modelo["Datos y restricciones"]
-    Modelo --> Calculo["Asignación y rutas"]
-    Calculo --> Salida["PDF, historial e incidencias"]
-```
-
-Cada recorrido enlaza sus explicaciones con funciones y pruebas. El
-[recorrido de demostración](DEMOSTRACION.md) permite contrastar los resultados
-mediante archivos offline.
-
-## Mapa de afirmaciones y evidencias
-
-| Afirmación concreta | Dónde observarla | Qué limita la afirmación |
-| --- | --- | --- |
-| API y CSV reutilizan el pipeline de planificación | `ejecutar_optimizacion`, `ejecutar_optimizacion_desde_csv` en el [servicio](../app/services/optimizacion_service.py) | `app/main.py` conserva un recorrido legado; las protecciones HTTP no se aplican automáticamente a cualquier CLI. |
-| El modelo distingue persona y turno | [data_model.py](../app/core/data_model.py) y [restricciones](../tests/test_optimizer_constraints.py) | Los identificadores internos aún dependen de nombres y direcciones. |
-| El overtime se comparte entre turnos y días | [Routing](../app/core/optimizer.py), [coordinador](../app/core/coordinator_simulator.py) y [pipeline](../tests/test_planning_pipeline.py) | Las estimaciones del CP-SAT semanal no son ese presupuesto real. |
-| El rescate conserva condiciones duras | [pruebas de restricciones](../tests/test_optimizer_constraints.py), [coordinador](../tests/test_coordinator_constraints.py) y [pipeline](../tests/test_planning_pipeline.py) | Una visita puede quedar pendiente; el arrastre de día necesita una política de negocio. |
-| La API mantiene resultados de planes parciales | [persistencia](../tests/test_planning_persistence.py) y [diagnóstico HTTP](../scripts/validate_local.py) | Un fallo anterior, como una sede no geocodificada o una matriz inválida, puede impedir generar el plan. |
-| Hay admisión acotada y sesiones propias | [runner](../app/security/planning_jobs.py) y [pruebas](../tests/test_planning_admission.py) | Dos trabajos por proceso; cancelar HTTP no cancela el cálculo ni crea una cola persistente. |
-| El entorno contempla esquema versionado y runtime sin root | [Alembic](../alembic/versions/0001_initial_schema.py), [Dockerfile](../Dockerfile) y [CI](../.github/workflows/ci.yml) | No acredita una operación de producción, disponibilidad distribuida ni reproducción binaria por hashes. |
-| La demo permite contrastar resultados guardados | [orquestador](../scripts/run_demo.py), [renderer](../scripts/demo_report.py) y [pruebas](../tests/test_demo_report.py) | Usa geografía sintética y un caso mínimo; no demuestra ahorro comercial ni escala. |
-
-## Cómo interpretar las comprobaciones
-
-La referencia de ejecución del código documentado es el commit
-[`b2e9196`](https://github.com/DomingoMr/optimis-portfolio/commit/b2e9196279f556bcddf175972f7efec443aa8fd4),
-con [CI correcta en `main`](https://github.com/DomingoMr/optimis-portfolio/actions/runs/50182458428):
-
-- 185 pruebas unitarias y de regresión en la batería del repositorio.
-- Diez comprobaciones de migración sobre PostgreSQL real.
-- 35 comprobaciones del recorrido HTTP con datos y proveedores geográficos sintéticos.
-- Construcción de imagen y comprobaciones de Compose, esquema, PDF y acceso protegido.
-
-Son comprobaciones de esos casos. No se ha medido cobertura del 100 %, ni se ha
-demostrado optimalidad global o capacidad para un volumen comercial concreto.
-La demo mínima utiliza continuidad desactivada; por sí sola no comprueba el CP-SAT
-semanal. Las pruebas y limitaciones específicas se explican en cada capítulo.
-
-Los enlaces a funciones, pruebas y configuración permiten contrastar las
-explicaciones. El código y los manifiestos actuales son la referencia si en una
-evolución posterior cambian los parámetros o la implementación.
+The source, tests and manifests are the reference if implementation details change.
+The Spanish [documentation index](README.es.md) retains the longer evidence map
+and recorded validation reference.

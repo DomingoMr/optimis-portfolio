@@ -6,7 +6,7 @@ Guía de arranque, diagnóstico y funcionamiento del backend; referencia: `main`
 Ejecutar los comandos desde la raíz. Se describen controles y pruebas existentes;
 no se certifica producción, disponibilidad continua ni aislamiento multiusuario.
 
-Para el recorrido del producto, comenzar por el [README](../README.md).
+Para el recorrido del producto, comenzar por el [README](../README.es.md).
 El modelo de confianza está en [SECURITY.md](../SECURITY.md); la presentación con
 datos sintéticos y su guion están en [DEMOSTRACION.md](DEMOSTRACION.md).
 

@@ -1,51 +1,54 @@
-# Optimis — Backend de planificación de asistencia domiciliaria
+# Optimis — Home-care scheduling backend
+
+**English** · [Español](README.es.md)
 
 [![CI](https://github.com/DomingoMr/optimis-portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DomingoMr/optimis-portfolio/actions/workflows/ci.yml?query=branch%3Amain)
 
-Optimis organiza visitas semanales a partir de los turnos de los trabajadores,
-las ventanas horarias de los usuarios y las restricciones de continuidad.
-Calcula agendas y desplazamientos, identifica visitas pendientes, genera informes
-PDF y conserva el historial de cada planificación.
+Optimis plans weekly home-care visits around worker shifts, service users' time
+windows and continuity-of-care constraints. It calculates schedules and travel,
+identifies unassigned visits, generates PDF reports and stores planning history.
 
 **Python · FastAPI · PostgreSQL · SQLAlchemy · Alembic · OR-Tools · Docker**
 
-[Demostración reproducible](docs/DEMOSTRACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [API y datos](docs/API_Y_DATOS.md) · [CI en GitHub Actions](https://github.com/DomingoMr/optimis-portfolio/actions/workflows/ci.yml)
+[Technical overview](docs/OVERVIEW.md) · [Reproducible demonstration (Spanish)](docs/DEMOSTRACION.md) · [Architecture (Spanish)](docs/ARQUITECTURA.md) · [API and data (Spanish)](docs/API_Y_DATOS.md) · [CI on GitHub Actions](https://github.com/DomingoMr/optimis-portfolio/actions/workflows/ci.yml)
 
-El modo `optimizador` utiliza OR-Tools; el modo predeterminado, `coordinador`,
-es un simulador determinista para comparar comportamientos con entradas controladas.
-La selección se realiza mediante `modo_planificacion: "optimizador"` o `"coordinador"`.
+The `optimizador` mode uses OR-Tools. The default mode, `coordinador`, is a
+deterministic simulator for comparing behavior with controlled inputs. Select a
+mode with `modo_planificacion: "optimizador"` or `"coordinador"`.
 
-## Documentación técnica detallada
+## Technical documentation
 
-El [índice de documentación](docs/README.md) permite consultar el funcionamiento
-del sistema y seguir sus principales recorridos de ejecución. Incluye
-arquitectura, API y datos, funcionamiento de los motores, operación, decisiones
-técnicas y una [referencia técnica con casos prácticos y preguntas frecuentes](docs/REFERENCIA_TECNICA.md).
+Start with the [technical overview](docs/OVERVIEW.md) for the architecture, request
+flow and planning constraints. The [documentation index](docs/README.md) maps the
+Spanish technical guides and their execution walkthroughs. They cover architecture,
+API and data, planning engines, operation, technical decisions and a
+[technical reference with worked cases and frequently asked questions (Spanish)](docs/REFERENCIA_TECNICA.md).
 
-## Demostración reproducible
+## Reproducible demonstration
 
-La [instalación desde cero](docs/DEMOSTRACION.md#1-preparación-desde-un-checkout-limpio)
-prepara el entorno `.venv` y sus dependencias. Con Python 3.13 y Docker Compose
-disponibles, ejecutar desde la raíz:
+The [clean-checkout setup (Spanish)](docs/DEMOSTRACION.md#1-preparación-desde-un-checkout-limpio)
+prepares `.venv` and its dependencies. With Python 3.13 and Docker Compose
+available, run from the repository root:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python scripts/run_demo.py
 ```
 
-El comando inicia un PostgreSQL de prueba aislado, ejecuta la API y ambos motores
-con datos sintéticos, y guarda un **informe HTML offline, cuatro PDF y los planes
-leídos de la base de datos**. Después apaga la API y elimina los recursos que creó.
-No lee `.env` ni utiliza geocodificadores externos. El HTML presenta los resultados
-de esa ejecución; no es una interfaz de operación de la API.
+The command starts an isolated test PostgreSQL instance, runs the API and both
+planning engines with synthetic data, and saves an **offline HTML report, four
+PDFs and the plans read back from the database**. It then stops the API and removes
+the resources it created. It does not read `.env` or use external geocoders. The
+HTML presents the results of that run; it is not an API management interface.
 
-La terminal indica dónde abrir `index.html`. La [guía de demostración](docs/DEMOSTRACION.md)
-incluye instalación desde cero, alternativa con PostgreSQL local, un recorrido por
-los resultados y referencias para comprobar cada etapa. El caso mínimo
-comprueba el recorrido; no demuestra ahorros comerciales ni optimalidad global.
+The terminal prints the location of `index.html`. The
+[demonstration guide (Spanish)](docs/DEMOSTRACION.md) includes setup from scratch,
+an alternative using local PostgreSQL, a results walkthrough and references for
+checking each step. This minimal case verifies the workflow; it does not demonstrate
+commercial savings or global optimality.
 
-## Arranque rápido con Docker Compose
+## Quick start with Docker Compose
 
-Desde la raíz, con Docker y Compose v2 disponibles:
+From the repository root, with Docker and Compose v2 available:
 
 ```bash
 python3 scripts/prepare_local_env.py
@@ -55,31 +58,32 @@ docker compose --project-name optimis-dev up --detach --no-build --wait api
 curl http://127.0.0.1:8000/
 ```
 
-El primer comando crea `.env` con secretos aleatorios y permisos `600`; no muestra
-las credenciales ni reemplaza un archivo existente. Si ya hay configuración,
-conservarla y contrastarla con [.env.example](.env.example). La contraseña PostgreSQL
-debe conservarse entre arranques de su volumen: generar otra en el cliente no la
-cambia dentro de una base ya inicializada.
+The first command creates `.env` with random secrets and `600` permissions. It
+neither displays credentials nor replaces an existing file. If configuration
+already exists, retain it and compare it with [.env.example](.env.example). Keep
+the PostgreSQL password unchanged while reusing its volume: generating a different
+client password does not update an initialized database.
 
-La API se publica en loopback, puerto 8000, y PostgreSQL en 15432. La migración se
-aplica como operación explícita antes de arrancar la API. El runtime de la API no
-utiliza root y el contenedor tiene filesystem de solo lectura y `/tmp` temporal.
+The API binds to loopback on port 8000, and PostgreSQL on port 15432. Migration is
+an explicit operation before API startup. The API container runs as a non-root
+user with a read-only filesystem and a temporary `/tmp`.
 
-El servicio OSRM y su dataset geográfico se preparan por separado. Sin ellos se
-puede gestionar la API, pero no calcular desplazamientos reales. El diagnóstico
-sintético descrito abajo permite comprobar el flujo sin esos servicios externos.
+Prepare OSRM and its geographic dataset separately. Without them, the API can be
+managed, but it cannot calculate real travel times. The synthetic diagnostic below
+checks the workflow without those external services.
 
-Para detener este entorno sin borrar sus datos:
+To stop this environment while retaining its data:
 
 ```bash
 docker compose --project-name optimis-dev down
 ```
 
-## Ejecución nativa y entorno de desarrollo
+## Native execution and development environment
 
-Objetivo de ejecución: **CPython 3.13**. Entorno local comprobado: macOS arm64 y
-Python 3.13.2. La primera [ejecución de CI en Ubuntu 24.04/Python 3.13](https://github.com/DomingoMr/optimis-portfolio/actions/runs/50177288603)
-superó sus cinco jobs, incluidos PostgreSQL y Docker Compose.
+Execution target: **CPython 3.13**. The verified local environment was macOS arm64
+with Python 3.13.2. The first
+[Ubuntu 24.04/Python 3.13 CI run](https://github.com/DomingoMr/optimis-portfolio/actions/runs/50177288603)
+passed all five jobs, including PostgreSQL and Docker Compose.
 
 ```bash
 python3.13 -m venv .venv
@@ -89,19 +93,20 @@ python3.13 -m venv .venv
 python3 scripts/prepare_local_env.py
 ```
 
-`requirements.txt` aplica automáticamente [constraints-validated.txt](constraints-validated.txt)
-para fijar también las dependencias transitivas. El entorno de validación añade
-`pypdf`; la imagen instala solo las dependencias del runtime. Los pines son versiones,
-no hashes de todos los artefactos distribuidos por PyPI. El snapshot actual exige
-al menos Python 3.12 por sus dependencias; solo se declara Python 3.13 como objetivo
-comprobado. No se afirma compatibilidad con Python 3.11.
+`requirements.txt` automatically applies
+[constraints-validated.txt](constraints-validated.txt) to pin transitive
+dependencies as well. The validation environment adds `pypdf`; the image installs
+only runtime dependencies. The pins identify versions, not hashes for every
+artifact distributed by PyPI. The current snapshot requires at least Python 3.12
+because of its dependencies; Python 3.13 is the verified target. Compatibility with
+Python 3.11 is not claimed.
 
-Se puede usar PostgreSQL del servicio `db` de Compose o una instancia propia.
-En ese último caso, adaptar `DATABASE_URL` y preparar el rol/base correspondientes.
-La URL debe indicar `postgresql+psycopg2://`; el entrypoint de contenedores construye
-la URL a partir de sus componentes, incluyendo contraseñas con caracteres reservados.
+Use PostgreSQL from the Compose `db` service or your own instance. For a separate
+instance, adapt `DATABASE_URL` and prepare its role and database. The URL must use
+`postgresql+psycopg2://`. The container entrypoint builds the URL from its individual
+components, including passwords containing reserved characters.
 
-Sobre una **base vacía** de desarrollo:
+Against an **empty development database**:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m alembic -c app/alembic.ini upgrade head
@@ -109,48 +114,48 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m alembic -c app/alembic.ini check
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m uvicorn app.server:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-La revisión inicial es `0001_initial`. Las bases antiguas creadas con `create_all`
-necesitan comparar su esquema y disponer de respaldo antes de decidir su adopción;
-no se hace `stamp` automático. Mantener `OPTIMIS_AUTO_CREATE_SCHEMA=false`.
+The initial revision is `0001_initial`. Older databases created with `create_all`
+need a schema comparison and backup before deciding how to adopt migrations; no
+`stamp` is applied automatically. Keep `OPTIMIS_AUTO_CREATE_SCHEMA=false`.
 
-## Acceso a la API
+## API access
 
-`GET /` es salud pública. Las operaciones de datos requieren una credencial Bearer
-que actúa como operador de **toda la instancia**, no como usuario de una organización.
-No se debe incluir esa credencial en un frontend público.
+`GET /` is a public health endpoint. Data operations require a Bearer credential
+that acts as an operator of the **entire instance**, rather than a user within an
+organization. Do not embed that credential in a public frontend.
 
-Con el entorno de desarrollo instalado, se puede cargar la credencial local en la
-terminal sin mostrarla y consultar la API:
+With the development environment installed, load the local credential into the
+terminal without displaying it, then query the API:
 
 ```bash
 read -r OPTIMIS_API_TOKEN < <(.venv/bin/python -c 'from dotenv import dotenv_values; print(dotenv_values(".env")["OPTIMIS_API_TOKEN"])')
 curl -H "Authorization: Bearer $OPTIMIS_API_TOKEN" http://127.0.0.1:8000/proyectos/
 ```
 
-Los hosts y orígenes web se configuran explícitamente. La documentación HTTP está
-desactivada por defecto; con `OPTIMIS_DOCS_ENABLED=true`, `/docs`, `/redoc` y
-`/openapi.json` se habilitan y siguen requiriendo la cabecera de autenticación.
-Un navegador que navegue sin ella recibe 401.
+Configure hosts and web origins explicitly. HTTP documentation is disabled by
+default. Setting `OPTIMIS_DOCS_ENABLED=true` enables `/docs`, `/redoc` and
+`/openapi.json`; they still require the authentication header. A browser request
+without it receives 401.
 
-| Método | Ruta | Uso |
+| Method | Route | Purpose |
 | --- | --- | --- |
-| POST / GET | `/proyectos/` | Crear / listar proyectos |
-| GET | `/proyectos/{id}` | Consultar proyecto |
-| POST / GET | `/proyectos/{id}/trabajadores/` | Añadir / listar trabajadores |
-| PUT / DELETE | `/proyectos/{id}/trabajadores/{tid}` | Actualizar / eliminar trabajador |
-| POST | `/proyectos/{id}/trabajadores/bulk` | Carga masiva acotada |
-| POST / GET | `/proyectos/{id}/usuarios/` | Añadir / listar usuarios con visitas |
-| PUT / DELETE | `/proyectos/{id}/usuarios/{uid}` | Actualizar / eliminar usuario |
-| POST | `/proyectos/{id}/usuarios/bulk` | Carga masiva acotada |
-| POST | `/proyectos/{id}/optimizar` | Ejecutar el modo elegido y descargar PDF |
-| GET | `/proyectos/{id}/planificaciones` | Consultar historial |
+| POST / GET | `/proyectos/` | Create / list projects |
+| GET | `/proyectos/{id}` | Retrieve a project |
+| POST / GET | `/proyectos/{id}/trabajadores/` | Add / list workers |
+| PUT / DELETE | `/proyectos/{id}/trabajadores/{tid}` | Update / delete a worker |
+| POST | `/proyectos/{id}/trabajadores/bulk` | Bounded bulk upload |
+| POST / GET | `/proyectos/{id}/usuarios/` | Add / list service users with visits |
+| PUT / DELETE | `/proyectos/{id}/usuarios/{uid}` | Update / delete a service user |
+| POST | `/proyectos/{id}/usuarios/bulk` | Bounded bulk upload |
+| POST | `/proyectos/{id}/optimizar` | Run the selected mode and download a PDF |
+| GET | `/proyectos/{id}/planificaciones` | Retrieve planning history |
 
-Los listados aceptan `limit` (50 por defecto, máximo 100) y `offset` (0 por defecto).
-Las respuestas siguen siendo arrays; solicitar las páginas siguientes cuando proceda.
+List endpoints accept `limit` (default 50, maximum 100) and `offset` (default 0).
+Responses remain arrays; request subsequent pages when needed.
 
-## Contrato de planificación
+## Planning contract
 
-Ejemplo de parámetros para OR-Tools:
+Example parameters for OR-Tools:
 
 ```json
 {
@@ -163,79 +168,81 @@ Ejemplo de parámetros para OR-Tools:
 }
 ```
 
-Ambos motores conservan ventanas `hard`, trabajadores fijos, continuidad activada y
-presupuesto semanal de horas extra, también durante el rescate. Los turnos de una
-persona comparten agenda y presupuesto; el viaje entre turnos cuenta para la
-factibilidad y las métricas. Las visitas imposibles permanecen identificadas.
+Both engines preserve hard time windows, fixed-worker assignments, enabled
+continuity constraints and the weekly overtime budget, including during recovery
+of unassigned visits. A worker's shifts share a schedule and budget; travel between
+shifts counts toward feasibility and metrics. Infeasible visits remain identified.
 
-La espera máxima se refiere al tiempo sin actividad entre visitas del mismo turno,
-descontando el viaje. No limita la primera visita ni la pausa entre turnos. El balanceo
-semanal pertenece a la asignación global de `optimizador` con continuidad activa.
-El simulador sigue siendo una heurística propia, no una medición de coordinadores
-humanos ni una garantía de optimalidad global.
+Maximum waiting time means inactivity between visits in the same shift, excluding
+travel. It does not limit the first visit or the break between shifts. Weekly load
+balancing belongs to the global assignment in `optimizador` with continuity enabled.
+The simulator remains a project-specific heuristic, not a measurement of human
+coordinators or a guarantee of global optimality.
 
-`OSRM_BASE_URL` configura la raíz HTTP(S) del servidor nativo, por defecto
-`http://127.0.0.1:5001`. `COMPOSE_OSRM_BASE_URL` configura la que recibe el contenedor;
-su valor inicial es `http://host.docker.internal:5001`. En Linux, la configuración de
-red del servicio externo debe permitir esa conexión; un OSRM enlazado exclusivamente
-al loopback del host puede no ser alcanzable desde la red bridge. El perfil debe
-estar preparado realmente para caminar o conducir: cambiar la URL no prepara un
-dataset peatonal. El adaptador no sigue redirecciones.
+`OSRM_BASE_URL` sets the HTTP(S) root for native execution, defaulting to
+`http://127.0.0.1:5001`. `COMPOSE_OSRM_BASE_URL` sets the URL received by the
+container; its initial value is `http://host.docker.internal:5001`. On Linux, the
+external service's networking must allow that connection: OSRM bound only to the
+host's loopback may be unreachable from the bridge network. The routing profile
+must actually be prepared for walking or driving; changing a URL does not prepare
+a pedestrian dataset. The adapter does not follow redirects.
 
-## PDF y ejemplos
+## PDFs and examples
 
-Las fuentes oficiales se incluyen en [app/assets/fonts](app/assets/fonts/PROVENANCE.md)
-con licencia, procedencia fijada y hashes. No hay descargas de fuentes al ejecutar
-el programa ni dependencia de las copias locales antiguas ignoradas.
+Official font files are included under
+[app/assets/fonts](app/assets/fonts/PROVENANCE.md), with their licence, pinned
+provenance and hashes. The application does not download fonts at runtime or rely
+on ignored older local copies.
 
-[examples](examples/README.md) contiene formatos de CSV con personas y domicilios
-inventados. Las direcciones no constituyen una demo de geocodificación real.
-Para el CLI hay que indicar CSV autorizados y sede expresamente:
+[examples](examples/README.md) provides CSV formats with fictional people and
+addresses. Those addresses are not a real-geocoding demonstration. For the CLI,
+provide authorized CSVs and an explicit base location:
 
 ```bash
 .venv/bin/python app/run_csv.py --trabajadores /ruta/de/prueba/trabajadores.csv --usuarios /ruta/de/prueba/usuarios.csv --sede "DIRECCION_DE_PRUEBA" --modo-planificacion optimizador
 ```
 
-Este flujo normal consulta geocodificadores externos y OSRM. Para comprobar el
-programa sin enviar domicilios fuera del equipo, utilizar el diagnóstico sintético.
+This normal workflow calls external geocoders and OSRM. To check the application
+without sending addresses outside your machine, use the synthetic diagnostic.
 
-## Pruebas y automatización
+## Tests and automation
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest discover -s tests -v
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/check_repository_security.py --scope all
 ```
 
-Los diagnósticos de integración usan `PGHOST`, `PGPORT`, `PGUSER` y `PGPASSWORD` de
-una instancia PostgreSQL de desarrollo en loopback. El rol necesita crear/borrar
-bases de datos; cada script crea una base aleatoria propia y la elimina al terminar.
-No se usan las bases existentes ni `.env` o CSV reales.
+Integration diagnostics use `PGHOST`, `PGPORT`, `PGUSER` and `PGPASSWORD` from a
+loopback development PostgreSQL instance. The role needs permission to create and
+drop databases. Each script creates its own randomly named database and removes
+it afterwards. They do not use existing databases, `.env` or real CSVs.
 
 ```bash
 .venv/bin/python scripts/validate_migrations.py --log-dir .local-validation/migrations-run
 .venv/bin/python scripts/validate_local.py --log-dir .local-validation/http-run
 ```
 
-[CI](.github/workflows/ci.yml) define cinco jobs: unitarias, scanner del árbol y todo
-el historial recuperado, auditoría de dependencias, integración PostgreSQL/Alembic/HTTP
-y build/arranque Docker Compose con migración, PDF y acceso protegido. Usa acciones
-fijadas a SHA, permisos de lectura y credenciales efímeras para los servicios.
+[CI](.github/workflows/ci.yml) defines five jobs: unit tests; scanning the source tree
+and all fetched history; dependency auditing; PostgreSQL/Alembic/HTTP integration;
+and a Docker Compose build/startup check with migrations, PDF generation and
+protected access. It uses actions pinned by SHA, read-only permissions and
+short-lived service credentials.
 
-La [guía de operación y validación](docs/OPERACION_Y_VALIDACION.md) detalla el
-alcance de las pruebas locales, Linux y Docker.
+The [operation and validation guide (Spanish)](docs/OPERACION_Y_VALIDACION.md)
+details the scope of local, Linux and Docker checks.
 
-## Seguridad y mantenimiento
+## Security and maintenance
 
-[SECURITY.md](SECURITY.md) describe el acceso de operador, la gestión de datos y los
-límites de despliegue. Las [decisiones técnicas](docs/DECISIONES_TECNICAS.md) relacionan
-las elecciones del sistema con sus costes, alternativas y pruebas; la
-[guía de operación](docs/OPERACION_Y_VALIDACION.md) recoge los procedimientos vigentes.
+[SECURITY.md (Spanish)](SECURITY.md) describes operator access, data handling and
+deployment limits. The [technical decisions (Spanish)](docs/DECISIONES_TECNICAS.md)
+connect design choices to their costs, alternatives and tests; the
+[operation guide (Spanish)](docs/OPERACION_Y_VALIDACION.md) records current procedures.
 
-Este repositorio es una publicación independiente de Optimis. Su historial registra
-la evolución de esta copia, no la cronología completa del desarrollo original.
+This repository is an independent publication of Optimis. Its history records the
+evolution of this copy, not the complete chronology of the original development.
 
-## Derechos y avisos de terceros
+## Rights and third-party notices
 
-El código propio se ofrece para evaluación técnica según [LICENSE](LICENSE).
-Las dependencias y las fuentes DejaVu conservan sus licencias y avisos propios,
-recogidos en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Original project code is provided for technical evaluation under [LICENSE](LICENSE).
+Dependencies and DejaVu fonts retain their own licences and notices, documented in
+[THIRD_PARTY_NOTICES.md (Spanish)](THIRD_PARTY_NOTICES.md).
