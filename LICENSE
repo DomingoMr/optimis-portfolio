@@ -1,0 +1,34 @@
+# Portfolio evaluation terms — rights reserved
+
+Copyright Domingo Martínez Ródenas, for original project materials.
+All rights reserved except for the permissions and separately licensed material below.
+
+The maintainer permits downloading, inspecting, building, running and locally
+adapting the original project materials solely for technical evaluation. Keep
+copyright, attribution and rights notices with copies.
+
+This is not a general open-source licence. Use of original project materials in
+another product or service, deployment for third parties, or redistribution beyond
+rights already granted by applicable law or platform terms requires separate
+permission from the relevant rights holders.
+
+This notice does not restrict rights granted by applicable law or GitHub's terms
+for public repositories. It does not withdraw or replace permissions granted by
+an existing file-specific or third-party licence. Those terms govern their own
+components and take precedence over this notice within their scope.
+
+Third-party packages, fonts, trademarks, logos and other identified third-party
+resources remain subject to their own conditions. Their inclusion does not grant
+an independent right to reuse their branding or relicense their materials.
+See THIRD_PARTY_NOTICES.md for the component boundaries and relevant notices.
+
+The materials are provided as is for evaluation, without warranties to the
+extent permitted by applicable law. Contact the maintainer through the repository
+profile to request additional permissions.
+
+## Resource boundaries
+
+Original synthetic examples follow these evaluation terms. The bundled DejaVu
+font files retain the notices and conditions in
+app/assets/fonts/LICENSE_DEJAVU; they are not covered by the rights reservation
+for original project materials.

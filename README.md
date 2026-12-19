@@ -233,3 +233,9 @@ las elecciones del sistema con sus costes, alternativas y pruebas; la
 
 Este repositorio es una publicación independiente de Optimis. Su historial registra
 la evolución de esta copia, no la cronología completa del desarrollo original.
+
+## Derechos y avisos de terceros
+
+El código propio se ofrece para evaluación técnica según [LICENSE](LICENSE).
+Las dependencias y las fuentes DejaVu conservan sus licencias y avisos propios,
+recogidos en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
