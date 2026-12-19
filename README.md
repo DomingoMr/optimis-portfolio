@@ -1,12 +1,19 @@
-# Optimis — Backend API
+# Optimis — Backend de planificación de asistencia domiciliaria
 
-Planificación semanal de asistencia domiciliaria: gestión de trabajadores, usuarios y
-visitas; cálculo de horarios y desplazamientos; informe PDF e historial de resultados.
+[![CI](https://github.com/DomingoMr/optimis-portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DomingoMr/optimis-portfolio/actions/workflows/ci.yml?query=branch%3Amain)
 
-El backend combina FastAPI, PostgreSQL, SQLAlchemy, Alembic y OR-Tools. Incluye también
-un simulador de coordinador determinista para comparar comportamientos con entradas
-controladas. El modo predeterminado es `coordinador`; para usar OR-Tools hay que
-seleccionar `modo_planificacion: "optimizador"`.
+Optimis organiza visitas semanales a partir de los turnos de los trabajadores,
+las ventanas horarias de los usuarios y las restricciones de continuidad.
+Calcula agendas y desplazamientos, identifica visitas pendientes, genera informes
+PDF y conserva el historial de cada planificación.
+
+**Python · FastAPI · PostgreSQL · SQLAlchemy · Alembic · OR-Tools · Docker**
+
+[Demostración reproducible](docs/DEMOSTRACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [API y datos](docs/API_Y_DATOS.md) · [CI en GitHub Actions](https://github.com/DomingoMr/optimis-portfolio/actions/workflows/ci.yml)
+
+El modo `optimizador` utiliza OR-Tools; el modo predeterminado, `coordinador`,
+es un simulador determinista para comparar comportamientos con entradas controladas.
+La selección se realiza mediante `modo_planificacion: "optimizador"` o `"coordinador"`.
 
 ## Documentación técnica detallada
 
@@ -17,7 +24,9 @@ técnicas y una [referencia técnica con casos prácticos y preguntas frecuentes
 
 ## Demostración reproducible
 
-Con Python 3.13, las dependencias de validación instaladas y Docker Compose disponible:
+La [instalación desde cero](docs/DEMOSTRACION.md#1-preparación-desde-un-checkout-limpio)
+prepara el entorno `.venv` y sus dependencias. Con Python 3.13 y Docker Compose
+disponibles, ejecutar desde la raíz:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python scripts/run_demo.py
@@ -212,21 +221,13 @@ el historial recuperado, auditoría de dependencias, integración PostgreSQL/Ale
 y build/arranque Docker Compose con migración, PDF y acceso protegido. Usa acciones
 fijadas a SHA, permisos de lectura y credenciales efímeras para los servicios.
 
-La validación local y el alcance de las comprobaciones Linux/Docker se detallan
-en [Entorno reproducible y CI — bloque 4](docs/ENTORNO_Y_CI_BLOQUE_4.md).
+La [guía de operación y validación](docs/OPERACION_Y_VALIDACION.md) detalla el
+alcance de las pruebas locales, Linux y Docker.
 
 ## Seguridad y evolución
 
-[SECURITY.md](SECURITY.md) describe el modelo de operador, límites y despliegue.
-La copia de portfolio destinada a consulta pública se mantiene en
-[DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio), con una
-historia que parte de un [commit raíz independiente](docs/HISTORIA_LIMPIA.md).
-El repositorio se creó inicialmente en privado para preparar y revisar ese conjunto publicable.
-El repositorio original `DomingoMr/optimis` permanece privado y sin modificaciones.
-El respaldo del estado anterior y la cuarentena siguen siendo locales e ignorados;
-no se han incluido en la publicación nueva.
-
-Los informes de [arranque](docs/DIAGNOSTICO_BLOQUE_1.md),
-[corrección funcional](docs/CORRECCION_FUNCIONAL_BLOQUE_2.md) y
-[seguridad](docs/SEGURIDAD_BLOQUE_3.md) conservan la evidencia de esas etapas; el
-README es la guía operativa actual.
+[SECURITY.md](SECURITY.md) describe el acceso de operador, la gestión de datos y los
+límites de despliegue. La [historia de publicación](docs/HISTORIA_LIMPIA.md) explica
+la preparación de esta copia pública y su separación del repositorio original privado.
+Los [informes de evolución](docs/README.md#informes-de-las-etapas-anteriores)
+conservan la evidencia de las correcciones y validaciones anteriores.

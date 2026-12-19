@@ -14,8 +14,7 @@ base de datos temporal creada por la demo.
 
 ## 1. Preparación desde un checkout limpio
 
-El repositorio es privado; el clon requiere acceso de lectura. Desde un checkout
-que contenga este bloque:
+El repositorio es público y puede clonarse sin iniciar sesión:
 
 ```bash
 git clone https://github.com/DomingoMr/optimis-portfolio.git
@@ -44,7 +43,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python scripts/run_
 ```
 
 La salida se guarda bajo `.local-validation/demo-UUID/`; la terminal indica la
-ruta concreta. Si se prefiere una ruta conocida para preparar la presentación:
+ruta concreta. Para indicar una ruta de salida explícita:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python scripts/run_demo.py --output-dir .local-validation/demo-ejemplo-01
@@ -66,10 +65,10 @@ ni utiliza el volumen de desarrollo habitual. Al terminar debe retirar su base d
 datos, los procesos que inició y los recursos de su propio proyecto Compose,
 incluido el volumen de prueba.
 
-El informe debe revisarse junto con `summary.json` y `report.json`. Si la ejecución
-informa de un fallo o de limpieza incompleta, conservar esos archivos para el
-diagnóstico y no presentar el intento como una ejecución correcta. No hace falta
-borrar otros proyectos Docker ni bases ajenas para repetir la demo.
+El informe se contrasta con `summary.json` y `report.json`. Un fallo o una limpieza
+incompleta impiden considerar correcta la ejecución; esos archivos conservan la
+evidencia para el diagnóstico. Repetir la demo no requiere borrar otros proyectos
+Docker ni bases ajenas.
 
 En el modo Compose, `environment.json` conserva el nombre del proyecto temporal y
 el resultado de su limpieza, sin credenciales. Un cierre forzado del proceso o la
@@ -118,9 +117,9 @@ de arrancar FastAPI, con `OPTIMIS_AUTO_CREATE_SCHEMA=false`.
 El caso base contiene un trabajador y dos visitas de 30 minutos. Se ejecutan el
 coordinador y OR-Tools con las mismas entradas. Se conservan los planes leídos
 realmente de PostgreSQL **antes de las actualizaciones y borrados posteriores**
-del diagnóstico. No se reconstruyen resultados para rellenar la presentación.
+del diagnóstico. El informe utiliza esos resultados capturados, sin reconstruirlos después.
 
-| Archivo | Uso durante la presentación |
+| Archivo | Contenido y uso |
 | --- | --- |
 | `index.html` | Informe de la ejecución y acceso a los resultados sin conexión. |
 | `coordinador.pdf` | Agenda e informe producidos por la heurística del coordinador. |
@@ -161,16 +160,16 @@ sintético completo y otro imposible.
 | 6 | Workflow y evidencia de CI. | Instalación fijada, migraciones reales, pruebas del backend, revisión de seguridad y comprobación de la imagen. |
 | 7 | Decisiones y evolución. | Identificar límites del modelo y requisitos para una operación real con varios clientes. |
 
-Para una comprobación básica puede revisarse uno de los casos parciales. Para
-revisar una regla concreta, ampliar la prueba
-elegida en lugar de recorrer muchos archivos sin explicar su función.
+Los casos parciales permiten contrastar las incidencias del informe con el plan
+persistido. Las pruebas enlazadas verifican las reglas de continuidad, tiempo extra
+y rescate descritas en el motor.
 
 El caso mínimo no está diseñado para exhibir diferencias espectaculares entre
 motores. Que ambos atiendan las dos visitas acredita ese recorrido; no demuestra
 una mejora frente a una planificación humana. La duración del solver tampoco debe
-presentarse como un benchmark de capacidad del producto.
+interpretarse como un benchmark de capacidad del producto.
 
-## 5. Código y evidencia que conviene tener preparados
+## 5. Implementación y evidencias de validación
 
 | Tema | Dónde mirar | Comportamiento que permite comprobar |
 | --- | --- | --- |
@@ -191,7 +190,7 @@ demo ni acredita cambios posteriores automáticamente.
 
 En el workflow actual, el job de integración está configurado para ejecutar
 `scripts/run_demo.py` con su PostgreSQL de Compose aislado. Así se comprueban
-también el comando de presentación, los artefactos y su limpieza. La batería
+también el comando de demostración, sus artefactos y su limpieza. La batería
 unitaria incluye las protecciones de salida, la recuperación tras fallos de
 limpieza y el tratamiento de las métricas y del HTML. Los resultados recientes
 se consultan en [GitHub Actions](https://github.com/DomingoMr/optimis-portfolio/actions/workflows/ci.yml).
@@ -233,7 +232,7 @@ el trabajo. No es una cola persistente ni un límite distribuido entre réplicas
 Las entidades operativas se modelan con tablas y relaciones; parámetros, calendario
 y resumen de cada planificación se guardan como estructuras JSON. Así se conserva
 el resultado de la ejecución sin exigir una tabla para cada detalle del informe.
-El modelo usa `JSON`, no `JSONB`, y no debe presentarse como un sistema completo de
+El modelo usa `JSON`, no `JSONB`, y no constituye un sistema completo de
 auditoría o reproducción histórica de todos los datos de entrada.
 
 **¿Cómo se trata una planificación parcial?**
@@ -248,11 +247,11 @@ de entrada, autenticación y comprobaciones de pertenencia de recursos a proyect
 pero no identidad multiusuario ni autorización por organización. El informe de
 demo no contiene una sesión autenticada ni permite operar la API.
 
-## 7. Límites que deben explicarse con claridad
+## 7. Alcance y límites de la demostración
 
 - **Impacto y madurez:** esta demostración no prueba adopción comercial, ahorro
-  porcentual ni capacidad de producción. No atribuirle métricas de negocio que
-  no se hayan medido y conservado con una metodología documentada.
+  porcentual ni capacidad de producción. Las métricas de negocio requieren
+  mediciones conservadas y una metodología documentada.
 - **Calidad de la solución:** las pruebas comprueban sus casos; no acreditan
   optimalidad global ni cobertura de tests del 100 %. El coordinador es una
   heurística, no una medición del rendimiento de coordinadores humanos.
@@ -264,15 +263,14 @@ demo no contiene una sesión autenticada ni permite operar la API.
   negocio antes de utilizar esa planificación de forma operativa.
 - **Identidad de las personas:** las referencias por nombre y la identidad
   interna basada en nombre/dirección son simplificaciones. El manejo de homónimos
-  y duplicados necesita evolución del modelo; no enseñarlo como un problema ya
-  resuelto por los UUID de la API.
+  y duplicados necesita evolución del modelo; los UUID de la API no resuelven
+  esa identidad interna.
 - **Operación del servicio:** dos plazas por proceso no equivalen a coordinación
   entre réplicas. No hay cancelación forzada del cálculo ni un plazo total de
   ejecución impuesto desde otro proceso. El token de operador tampoco sustituye
   una arquitectura de acceso para varios clientes.
 
-La defensa más sólida consiste en mostrar un resultado verificable, explicar la
-decisión que lo produce y reconocer dónde termina esa evidencia. Para preparar
-respuestas con más detalle, utilizar el código y las regresiones enlazadas, junto
-con los informes de [corrección funcional](CORRECCION_FUNCIONAL_BLOQUE_2.md) y
-[seguridad](SEGURIDAD_BLOQUE_3.md).
+El código y las regresiones enlazadas permiten relacionar cada resultado con la
+regla que lo produce y el alcance de su validación. Los informes de
+[corrección funcional](CORRECCION_FUNCIONAL_BLOQUE_2.md) y
+[seguridad](SEGURIDAD_BLOQUE_3.md) conservan la evidencia de las comprobaciones anteriores.

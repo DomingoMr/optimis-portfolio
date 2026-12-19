@@ -1,6 +1,6 @@
 # Referencia técnica detallada de Optimis
 
-[Índice de documentación](README.md) · [Guion de demostración](DEMOSTRACION.md)
+[Índice de documentación](README.md) · [Demostración reproducible](DEMOSTRACION.md)
 
 Esta referencia conecta el comportamiento del backend con las funciones que lo
 implementan, las pruebas que lo verifican y sus límites. Incluye recorridos de
@@ -11,10 +11,10 @@ original y mejoras posteriores de corrección, seguridad, entorno y demostració
 Las explicaciones describen el estado actual y sus consecuencias técnicas; no
 reconstruyen motivaciones históricas que no estén registradas.
 
-Usar esta guía junto con [Arquitectura](ARQUITECTURA.md), [API y datos](API_Y_DATOS.md),
+La referencia se complementa con [Arquitectura](ARQUITECTURA.md), [API y datos](API_Y_DATOS.md),
 [Motor de planificación](MOTOR_DE_PLANIFICACION.md), [Operación y validación](OPERACION_Y_VALIDACION.md)
-y el [guion de demostración](DEMOSTRACION.md). El código y las pruebas enlazados son
-la referencia cuando una explicación necesite comprobarse.
+y la [demostración reproducible](DEMOSTRACION.md). El código y las pruebas enlazados
+permiten contrastar las explicaciones.
 
 ## 1. Alcance de la referencia
 
@@ -31,7 +31,7 @@ incentivan y las restricciones que no pueden compensar.
 
 ## 2. Correspondencia con conceptos de Java y Spring
 
-| Concepto conocido | Equivalente o mecanismo en este proyecto | Qué conviene entender |
+| Concepto Java/Spring | Mecanismo en este proyecto | Responsabilidad |
 | --- | --- | --- |
 | Controller | `APIRouter` en `app/api/routers/` | Traduce HTTP a llamadas al servicio y prepara la respuesta. |
 | DTO validado | `BaseModel` de Pydantic en `app/schemas/` | Valida tipos y reglas declaradas al construir el modelo. |
@@ -66,25 +66,27 @@ no requieren abrir datasets históricos.
 `lanzar_optimizacion` en el [router](../app/api/routers/optimizacion.py) y
 `ejecutar_optimizacion` en el [servicio](../app/services/optimizacion_service.py).
 
-**Caso práctico:** dibujar tres fronteras: HTTP, ejecución del trabajo y persistencia.
-Colocar en ellas autenticación, DTO, admisión, apertura de sesión, solver, PDF y commit.
-Comparar el dibujo con el recorrido de la sección 4.
+**Caso práctico:** una petición atraviesa tres fronteras: HTTP, ejecución del trabajo
+y persistencia. La autenticación y el DTO pertenecen a la entrada HTTP; la admisión
+precede a la apertura de sesión del trabajo; el servicio coordina solver, PDF y commit.
+La sección 4 describe este recorrido completo.
 
-**Aspectos a verificar:** explicar qué recibe el cliente de `POST /optimizar` y qué obtiene
-de `GET /planificaciones`. Localizar el punto que impide devolver un éxito si falla
-la escritura del plan.
+**Comprobación:** `POST /optimizar` devuelve un PDF; `GET /planificaciones`, un historial
+JSON. Un fallo de escritura en `_persistir_planificacion` provoca rollback y evita
+que el cálculo se responda como éxito.
 
 ### Recorrido 2. Separar las representaciones del mismo dato
 
 **Referencias:** [schemas de usuario](../app/schemas/usuario.py), [schemas de trabajador](../app/schemas/trabajador.py),
 [modelos ORM](../app/db/models/usuario.py) y `GestorDatos` en [data_model.py](../app/core/data_model.py).
 
-**Caso práctico:** seguir una visita desde `VisitaCreate` hasta `VisitaUsuario`,
-`VisitaSemanal` y `TareaDiaria`. Anotar qué identificador usa cada capa y cómo una
-hora `09:00` pasa a minutos. Añadir un trabajador con dos turnos a un ejemplo en papel.
+**Caso práctico:** una visita pasa por `VisitaCreate`, `VisitaUsuario`, `VisitaSemanal`
+y `TareaDiaria`. Cada capa utiliza su representación e identificadores; una hora
+`09:00` se transforma en 540 minutos. Un trabajador con dos turnos conserva una
+identidad personal y genera dos disponibilidades para el motor de rutas.
 
-**Aspectos a verificar:** explicar por qué los UUID de la API no eliminan la limitación de
-identidad por nombre/dirección que sigue existiendo dentro del motor.
+**Comprobación:** los UUID de la API identifican recursos persistidos, pero no eliminan
+las referencias por nombre y dirección utilizadas dentro del motor.
 
 ### Recorrido 3. Validación, actualización y transacciones
 
@@ -92,18 +94,19 @@ identidad por nombre/dirección que sigue existiendo dentro del motor.
 [servicios](../app/services/usuario_service.py), [sesiones](../app/db/session.py),
 `_persistir_planificacion` y [pruebas de persistencia](../tests/test_planning_persistence.py).
 
-**Caso práctico:** partir de un turno `08:00–12:00` e intentar cambiar solo el final
-a `07:00`. Predecir qué ocurre antes de mutar la entidad. Después, localizar cómo
-se reemplaza la colección de visitas y se valida la cota final del proyecto.
+**Caso práctico:** al actualizar solo el final de un turno `08:00–12:00` a `07:00`,
+el servicio valida el estado final combinado y rechaza la operación antes de mutar
+la entidad. Si se actualizan visitas, se reemplaza su colección y se valida la
+cota final del proyecto.
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest discover -s tests -p test_input_contracts.py -v
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest discover -s tests -p test_planning_persistence.py -v
 ```
 
-**Aspectos a verificar:** explicar `commit`, `refresh` y `rollback`; identificar qué se
-guarda como JSON y qué datos hacen falta para reproducir una ejecución que ese JSON
-no conserva de forma completa.
+**Comprobación:** `commit`, `refresh` y `rollback` delimitan la escritura y la
+recuperación del estado. Los JSON de parámetros, calendario y resumen conservan el
+resultado, pero no todos los datos de entrada necesarios para reproducirlo.
 
 ### Recorrido 4. Relacionar restricciones y pesos del motor
 
@@ -111,36 +114,38 @@ no conserva de forma completa.
 [OptimizadorRutas](../app/core/optimizer.py), [SimuladorCoordinador](../app/core/coordinator_simulator.py)
 y [PlanificadorAsignacionSemanal](../app/core/weekly_assignment.py).
 
-**Caso práctico:** plantear dos visitas del mismo trabajador: una termina a las `10:00`
-y la siguiente debe empezar a las `10:01`; el viaje tarda 120 segundos. Explicar
-por qué el caso no cabe, aunque las visitas por separado entren en sus ventanas.
-Repetir el razonamiento situándolas en turnos distintos de esa misma persona.
+**Caso práctico:** una visita termina a las `10:00` y la siguiente debe empezar a las
+`10:01`; el viaje tarda 120 segundos. Las ventanas individuales pueden ser válidas,
+pero la secuencia es incompatible para el mismo trabajador. El desplazamiento
+también debe caber cuando las visitas pertenecen a turnos distintos de esa persona.
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest discover -s tests -p test_optimizer_constraints.py -v
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest discover -s tests -p test_planning_pipeline.py -v
 ```
 
-**Aspectos a verificar:** distinguir CP-SAT semanal y Routing diario; nombrar cuatro
-restricciones que el rescate mantiene; explicar cómo el servicio impide escoger
-un segundo resultado peor que el primero.
+**Comprobación:** CP-SAT asigna usuarios a trabajadores a escala semanal; Routing
+resuelve las rutas diarias. El rescate conserva ventanas `hard`, trabajadores fijos,
+continuidad activada y presupuesto de horas extra. `_puntuacion_plan_diario` permite
+comparar candidatos y conservar el mejor resultado disponible.
 
 ### Recorrido 5. Seguridad y concurrencia ante un fallo
 
 **Referencias:** [SecurityMiddleware](../app/security/middleware.py), [autenticación](../app/security/auth.py),
 [límites](../app/security/limits.py) y `PlanningJobRunner`.
 
-**Caso práctico:** dibujar dos trabajos ocupando las dos plazas. El cliente del primero
-cancela su espera y llega un tercero. Predecir la respuesta del tercero y señalar
-el callback que finalmente libera la plaza. Después, explicar qué ocurre al cerrar
-la aplicación mientras un trabajo sigue ejecutándose.
+**Caso práctico:** dos trabajos ocupan las dos plazas del runner. Si el primer cliente
+cancela su espera, el cálculo sigue ocupando su plaza y un tercero recibe 429.
+`_release_slot` libera la plaza cuando termina el trabajo real. El cierre de la
+aplicación espera al executor sin bloquear el event loop.
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m unittest discover -s tests -p test_planning_admission.py -v
 ```
 
-**Aspectos a verificar:** explicar qué queda protegido por el token, por qué CORS no
-identifica usuarios y qué cambia al ejecutar varios procesos o réplicas.
+**Comprobación:** el token protege el acceso de operador a la instancia; CORS regula
+orígenes web y no identifica usuarios. Las plazas pertenecen a un proceso, por lo
+que varias réplicas no comparten un límite global.
 
 ### Recorrido 6. Reconstruir el entorno y el esquema
 
@@ -148,27 +153,30 @@ identifica usuarios y qué cambia al ejecutar varios procesos o réplicas.
 [migración inicial](../alembic/versions/0001_initial_schema.py),
 [workflow](../.github/workflows/ci.yml) y [operación](OPERACION_Y_VALIDACION.md).
 
-**Caso práctico:** explicar el orden base de datos → migración → API y separar el
-modo normal del recorrido de demo. Elegir un fallo de la tabla de diagnóstico
-de la sección 7 y describir cómo lo comprobarías sin borrar volúmenes ajenos.
+**Caso práctico:** el arranque normal sigue el orden base de datos → migración → API.
+La demo crea recursos propios y los retira al terminar. La tabla de diagnóstico de
+la sección 7 relaciona los fallos con sus primeras comprobaciones; la recuperación
+se limita a los recursos identificados, sin borrar volúmenes ajenos.
 
-**Aspectos a verificar:** indicar qué usan PostgreSQL real, SQLite o proveedores sintéticos;
-explicar qué fija `constraints-validated.txt` y qué sigue dependiendo del entorno.
-Una instalación correcta y una auditoría de versiones aportan evidencias distintas.
+**Comprobación:** las pruebas distinguen PostgreSQL real, SQLite y proveedores
+sintéticos. `constraints-validated.txt` fija versiones de dependencias Python;
+la imagen base y los paquetes del sistema conservan sus propios ciclos de actualización. Una instalación
+correcta y una auditoría de versiones aportan evidencias distintas.
 
 ### Recorrido 7. Contrastar la ejecución con sus artefactos
 
-**Preparar:** ejecutar la [demostración](DEMOSTRACION.md) con una carpeta nueva,
-abrir sus cuatro PDF y localizar los planes en `demo-evidence.json`. El script
-inicia recursos temporales; leer sus requisitos antes de ejecutarlo.
+**Ejecución:** la [demostración](DEMOSTRACION.md) genera cuatro PDF y conserva los
+planes en `demo-evidence.json`, dentro de una carpeta nueva. El script inicia
+recursos temporales con los requisitos y el alcance descritos en su guía.
 
-**Caso práctico:** relacionar continuidad, sesión, rescate, migración y admisión
-de trabajos con el archivo que implementa cada responsabilidad y con una prueba
-o resultado que lo respalde.
+**Caso práctico:** la documentación relaciona continuidad, sesión, rescate, migración
+y admisión de trabajos con sus archivos de implementación y con una prueba o
+resultado verificable.
 
-**Aspectos a verificar:** poder enseñar una visita pendiente con su causa, un plan guardado
-y un test de regresión. Conservar la carpeta de esa demo como respaldo offline;
-no compartir la carpeta `.local-validation/` completa, que puede contener copias privadas.
+**Comprobación:** una visita pendiente conserva su causa y el plan guardado permite
+contrastar PDF y JSON. La carpeta de esa ejecución funciona como respaldo offline;
+`.local-validation/` completa no es material distribuible, porque puede contener
+copias privadas ajenas a la demo.
 
 ## 4. Un POST de principio a fin
 
@@ -202,9 +210,9 @@ resultados, pero no existe un identificador de job entregado antes del cálculo.
 
 ## 5. Preguntas frecuentes sobre la implementación
 
-Cada respuesta es un punto de partida. Antes de usarla, abrir la función enlazada
-y explicarla con palabras propias. No presentar una alternativa futura como una
-decisión ya implementada.
+Las respuestas describen la implementación y enlazan las funciones que permiten
+contrastarla. Las alternativas futuras se distinguen de las decisiones ya
+implementadas.
 
 ### 1. ¿Qué problema resuelve y qué comprueba la demostración?
 

@@ -409,21 +409,22 @@ Pruebas: [serialización de pendientes](../tests/test_planning_persistence.py#L4
 [rollback y reutilización de sesión](../tests/test_planning_persistence.py#L63),
 [paginación de agenda larga](../tests/test_pdf_functional.py#L54).
 
-## 14. Preparación para explicarlo y evolución
+## 14. Trazabilidad del cálculo y evolución
 
-Una defensa clara puede seguir una visita desde el UUID HTTP hasta la tarea,
-explicar su ventana, identificar qué trabajador puede atenderla y comprobar con
-una suma de horas si llega al siguiente domicilio. Después debe distinguir la
-asignación aproximada de CP-SAT, la búsqueda Routing y la decisión voraz del simulador.
+El recorrido de una visita conecta su UUID HTTP con la tarea del motor, su ventana
+horaria y el trabajador asignado. La factibilidad incluye el tiempo necesario para
+llegar al siguiente domicilio, también entre turnos de la misma persona. La
+asignación aproximada de CP-SAT, la búsqueda Routing y la decisión voraz del
+simulador intervienen en fases distintas.
 
-Antes de afirmar un resultado, comprobar: ¿es una visita original o reintentada?,
-¿el tiempo procede de OSRM o de la matriz sintética?, ¿la métrica usa toda la jornada
-del turno?, ¿faltan coordenadas?, ¿la cobertura permite pendientes? La demo de dos
-usuarios valida un recorrido real de API/BD/PDF con geografía simulada; no es un benchmark.
+La interpretación de un resultado depende de si la visita es original o reintentada,
+del origen de los tiempos de viaje, de la jornada utilizada como denominador y de
+las visitas pendientes o sin coordenadas. La demo de dos usuarios valida un
+recorrido real de API/BD/PDF con geografía simulada; no es un benchmark.
 
 Las siguientes son **mejoras futuras**, no capacidades ya implementadas: identidad
 estable por UUID y referencias verificadas; política explícita para cambiar días;
 tests específicos del CP-SAT semanal; publicación de sus advertencias y estado;
 reoptimización conjunta cuando un bloqueo semanal perjudica cobertura; cómputo
 laboral acordado para pausas/viajes; y snapshots versionados con agenda estructurada.
-El comportamiento actual debe explicarse y comprobarse antes de atribuirle esas mejoras.
+Estas propuestas se distinguen del comportamiento actual descrito y comprobado en el repositorio.
