@@ -66,13 +66,16 @@ Durante la preparación no se configuró un remoto ni se realizó ningún push, 
 evitar importar refs con la historia anterior. La dirección del remoto previo quedó
 conservada en la configuración privada respaldada.
 
-Posteriormente se creó el repositorio privado independiente
-[DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio).
+Posteriormente se creó el repositorio independiente
+[DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio),
+inicialmente privado durante la preparación y revisión del conjunto publicable.
 Se publicaron `main` desde el commit raíz limpio y `ci/optimis-reproducible` con las
 mejoras de entorno, migraciones y automatización. La primera ejecución de CI puede
 consultarse en [GitHub Actions](https://github.com/DomingoMr/optimis-portfolio/actions/runs/50177288603).
 
-El repositorio original `DomingoMr/optimis` permanece privado y sin modificaciones;
+Para la distribución pública del portfolio se utiliza exclusivamente esta copia
+con historia independiente. El repositorio original `DomingoMr/optimis` permanece
+privado y sin modificaciones;
 no se han borrado ni sustituido sus ramas o su historial. El respaldo ignorado y
 la cuarentena no forman parte del repositorio nuevo. La publicación independiente
 no sanea ni elimina objetos o copias que existan en el repositorio anterior.

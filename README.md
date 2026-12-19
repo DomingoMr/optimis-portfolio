@@ -218,8 +218,10 @@ en [Entorno reproducible y CI — bloque 4](docs/ENTORNO_Y_CI_BLOQUE_4.md).
 ## Seguridad y evolución
 
 [SECURITY.md](SECURITY.md) describe el modelo de operador, límites y despliegue.
-La historia de publicación parte de un [commit raíz independiente](docs/HISTORIA_LIMPIA.md)
-y se aloja en el repositorio privado [DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio).
+La copia de portfolio destinada a consulta pública se mantiene en
+[DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio), con una
+historia que parte de un [commit raíz independiente](docs/HISTORIA_LIMPIA.md).
+El repositorio se creó inicialmente en privado para preparar y revisar ese conjunto publicable.
 El repositorio original `DomingoMr/optimis` permanece privado y sin modificaciones.
 El respaldo del estado anterior y la cuarentena siguen siendo locales e ignorados;
 no se han incluido en la publicación nueva.

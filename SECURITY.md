@@ -56,8 +56,11 @@ No incorpora los commits, refs, reflogs u objetos antiguos. El repositorio anter
 sus cambios pendientes y la cuarentena se conservan en un respaldo privado local
 fuera de lo versionado. Véase [Historia limpia](docs/HISTORIA_LIMPIA.md).
 
-La historia limpia se ha publicado en un repositorio privado nuevo:
-[DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio).
+La historia limpia se mantiene en
+[DomingoMr/optimis-portfolio](https://github.com/DomingoMr/optimis-portfolio),
+repositorio creado inicialmente en privado para preparar y revisar la copia de
+portfolio destinada a consulta pública. La publicación del código no cambia el
+modelo de acceso de la API ni distribuye sus credenciales de operador.
 No se ha sustituido el repositorio original `DomingoMr/optimis`, que permanece
 privado y sin modificaciones. El respaldo y la cuarentena están ignorados y no
 se han subido al repositorio nuevo. Esta publicación independiente no elimina
